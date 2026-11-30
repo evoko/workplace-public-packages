@@ -4,12 +4,12 @@ Monorepo for shared public packages used across Biamp Workplace applications.
 
 ## Packages
 
-| Package                                        | Description                            | README                                        |
-| ---------------------------------------------- | -------------------------------------- | --------------------------------------------- |
-| [`@bwp-web/styles`](./packages/styles)         | Shared MUI theme and styling utilities | [docs](./packages/styles/README.md)           |
-| [`@bwp-web/components`](./packages/components) | Shared React components                | [docs](./packages/components/README.md)       |
-| [`@bwp-web/assets`](./packages/assets)         | Shared icons, image, and font assets   | [docs](./packages/assets/README.md)           |
-| [`@bwp-web/canvas`](./packages/canvas)         | Interactive canvas editor and viewer   | [docs](./packages/canvas/README.md)           |
+| Package                                        | Description                            | README                                  |
+| ---------------------------------------------- | -------------------------------------- | --------------------------------------- |
+| [`@bwp-web/styles`](./packages/styles)         | Shared MUI theme and styling utilities | [docs](./packages/styles/README.md)     |
+| [`@bwp-web/components`](./packages/components) | Shared React components                | [docs](./packages/components/README.md) |
+| [`@bwp-web/assets`](./packages/assets)         | Shared icons, image, and font assets   | [docs](./packages/assets/README.md)     |
+| [`@bwp-web/canvas`](./packages/canvas)         | Interactive canvas editor and viewer   | [docs](./packages/canvas/README.md)     |
 
 ## Getting Started
 
@@ -20,7 +20,7 @@ Monorepo for shared public packages used across Biamp Workplace applications.
 
 ### Consumer Requirements
 
-Every published package declares `engines` of Node.js >= 24.20.0 and npm >= 11.19.0, and lists `@emotion/react` and `@emotion/styled` (^11.14.0) as required peer dependencies alongside MUI. Peer ranges are capped at the major each package is built and tested against, so an untested major (e.g. MUI 10) is reported as a peer conflict at install time instead of failing at runtime. Each package README lists its full peer dependencies. Keep the `engines` floor in each package's `package.json` in step with the repo prerequisites above.
+Every published package declares `engines` of Node.js >= 24.20.0 and npm >= 11.19.0. `@bwp-web/assets`, `@bwp-web/styles` and `@bwp-web/components` list `@emotion/react` and `@emotion/styled` (^11.14.0) as required peer dependencies alongside MUI; `@bwp-web/canvas` needs only `fabric`, `react` and `react-dom`. Peer ranges are capped at the major each package is built and tested against, so an untested major (e.g. MUI 10) is reported as a peer conflict at install time instead of failing at runtime. Each package README lists its full peer dependencies. Keep the `engines` floor in each package's `package.json` in step with the repo prerequisites above.
 
 ### Install
 
@@ -75,40 +75,41 @@ Use the **Color Mode** toggle in the Storybook toolbar to switch between light a
 
 Additional documentation lives in the [`/docs`](./docs) folder:
 
-| Document                                                    | Contents                                                        |
-| ----------------------------------------------------------- | --------------------------------------------------------------- |
-| [packages/styles/README.md](./packages/styles/README.md)   | Full color palette, typography, spacing, component overrides    |
-| [packages/assets/README.md](./packages/assets/README.md)   | Icons (220+), images, fonts                                     |
-| [biamp-layout.md](./docs/biamp-layout.md)                   | BiampLayout — full-page layout shell                            |
-| [biamp-wrapper.md](./docs/biamp-wrapper.md)                 | BiampWrapper — content wrapper                                  |
-| [biamp-sidebar.md](./docs/biamp-sidebar.md)                 | BiampSidebar — vertical sidebar                                 |
-| [biamp-header.md](./docs/biamp-header.md)                   | BiampHeader — header with app launcher                          |
-| [biamp-banner.md](./docs/biamp-banner.md)                   | BiampBanner — notification banner                               |
-| [biamp-table.md](./docs/biamp-table.md)                     | BiampTable — TanStack-based data table                          |
-| [migration-v2.md](./docs/migration-v2.md)                   | Migrating from 1.x to 2.x (MUI 9, MUI X 9)                      |
-| [biamp-global-search.md](./docs/biamp-global-search.md)     | BiampGlobalSearch — global search component                     |
-| [dynamic-svg-icon.md](./docs/dynamic-svg-icon.md)           | DynamicSvgIcon — remote SVG icon with skeleton and fallback     |
-| [organizations-panel.md](./docs/organizations-panel.md)     | OrganizationsPanel — landing-page organization picker           |
-| [landing-form-panel.md](./docs/landing-form-panel.md)       | LandingFormPanel — landing-page form card primitives            |
-| [canvas/hooks.md](./docs/canvas/hooks.md)                   | `useEditCanvas`, `useViewCanvas`, providers, utility hooks      |
-| [canvas/shapes.md](./docs/canvas/shapes.md)                 | `createRectangle`, `createCircle`, `createPolygon` and variants |
-| [canvas/interactions.md](./docs/canvas/interactions.md)     | Click/drag/draw creation modes, vertex editing                  |
-| [canvas/viewport.md](./docs/canvas/viewport.md)             | Pan and zoom controls, `ViewportController`                     |
-| [canvas/alignment.md](./docs/canvas/alignment.md)           | Object alignment guides, cursor snapping, rotation snapping     |
-| [canvas/serialization.md](./docs/canvas/serialization.md)   | Save/load canvas, scaled strokes and border radius              |
-| [canvas/background.md](./docs/canvas/background.md)         | Background image management, contrast, invert, resize           |
-| [canvas/keyboard.md](./docs/canvas/keyboard.md)             | Keyboard shortcuts, object deletion                             |
-| [canvas/styles.md](./docs/canvas/styles.md)                 | Default style objects, constants, Fabric augmentation           |
-| [canvas/overlay.md](./docs/canvas/overlay.md)               | DOM overlays on canvas objects                                  |
+| Document                                                  | Contents                                                        |
+| --------------------------------------------------------- | --------------------------------------------------------------- |
+| [packages/styles/README.md](./packages/styles/README.md)  | Full color palette, typography, spacing, component overrides    |
+| [packages/assets/README.md](./packages/assets/README.md)  | Icons (220+), images, fonts                                     |
+| [biamp-layout.md](./docs/biamp-layout.md)                 | BiampLayout — full-page layout shell                            |
+| [biamp-wrapper.md](./docs/biamp-wrapper.md)               | BiampWrapper — content wrapper                                  |
+| [biamp-sidebar.md](./docs/biamp-sidebar.md)               | BiampSidebar — vertical sidebar                                 |
+| [biamp-header.md](./docs/biamp-header.md)                 | BiampHeader — header with app launcher                          |
+| [biamp-banner.md](./docs/biamp-banner.md)                 | BiampBanner — notification banner                               |
+| [biamp-table.md](./docs/biamp-table.md)                   | BiampTable — TanStack-based data table                          |
+| [migration-v2.md](./docs/migration-v2.md)                 | Migrating from 1.x to 2.x (MUI 9, MUI X 9)                      |
+| [biamp-global-search.md](./docs/biamp-global-search.md)   | BiampGlobalSearch — global search component                     |
+| [dynamic-svg-icon.md](./docs/dynamic-svg-icon.md)         | DynamicSvgIcon — remote SVG icon with skeleton and fallback     |
+| [organizations-panel.md](./docs/organizations-panel.md)   | OrganizationsPanel — landing-page organization picker           |
+| [landing-form-panel.md](./docs/landing-form-panel.md)     | LandingFormPanel — landing-page form card primitives            |
+| [canvas/hooks.md](./docs/canvas/hooks.md)                 | `useEditCanvas`, `useViewCanvas`, providers, utility hooks      |
+| [canvas/shapes.md](./docs/canvas/shapes.md)               | `createRectangle`, `createCircle`, `createPolygon` and variants |
+| [canvas/interactions.md](./docs/canvas/interactions.md)   | Click/drag/draw creation modes, vertex editing                  |
+| [canvas/viewport.md](./docs/canvas/viewport.md)           | Pan and zoom controls, `ViewportController`                     |
+| [canvas/alignment.md](./docs/canvas/alignment.md)         | Object alignment guides, cursor snapping, rotation snapping     |
+| [canvas/serialization.md](./docs/canvas/serialization.md) | Save/load canvas, scaled strokes and border radius              |
+| [canvas/background.md](./docs/canvas/background.md)       | Background image management, contrast, invert, resize           |
+| [canvas/keyboard.md](./docs/canvas/keyboard.md)           | Keyboard shortcuts, object deletion                             |
+| [canvas/styles.md](./docs/canvas/styles.md)               | Default style objects, constants, Fabric augmentation           |
+| [canvas/overlay.md](./docs/canvas/overlay.md)             | DOM overlays on canvas objects                                  |
+| [canvas/theming.md](./docs/canvas/theming.md)             | Canvas `theme` option: colours, sizes, runtime changes          |
 
 ## Releasing
 
 ### Branch Strategy
 
-| Branch | Tracks                      | npm dist-tag |
-| ------ | --------------------------- | ------------ |
+| Branch | Tracks                     | npm dist-tag |
+| ------ | -------------------------- | ------------ |
 | `main` | Current major (e.g. 2.x.y) | `latest`     |
-| `v1`   | Previous major (1.x.y)      | `v1-latest`  |
+| `v1`   | Previous major (1.x.y)     | `v1-latest`  |
 
 Active development happens on `main`. When a new major version is released, create a maintenance branch for the previous major (e.g. `v1`) before merging breaking changes into `main`. Cherry-pick or backport bug fixes and security patches to the maintenance branch as needed.
 
@@ -169,13 +170,13 @@ npm publish -w packages/canvas --access public --tag alpha
 
 #### Dist-tag conventions
 
-| Dist tag       | Points to                  | Who updates it            |
-| -------------- | -------------------------- | ------------------------- |
-| `latest`       | Highest stable version     | Only from `main`          |
-| `alpha`        | Latest 2.x prerelease      | Prerelease publishes only |
-| `v1-latest`    | Highest stable 1.x.y       | From `v1` branch          |
-| `v2-latest`    | Highest stable 2.x.y       | From `main` or `v2` branch |
-| `v3-latest`    | Highest stable 3.x.y       | From `main` or `v3` branch |
+| Dist tag    | Points to              | Who updates it             |
+| ----------- | ---------------------- | -------------------------- |
+| `latest`    | Highest stable version | Only from `main`           |
+| `alpha`     | Latest 2.x prerelease  | Prerelease publishes only  |
+| `v1-latest` | Highest stable 1.x.y   | From `v1` branch           |
+| `v2-latest` | Highest stable 2.x.y   | From `main` or `v2` branch |
+| `v3-latest` | Highest stable 3.x.y   | From `main` or `v3` branch |
 
 #### Managing dist-tags
 

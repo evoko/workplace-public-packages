@@ -9,7 +9,8 @@ import {
 } from 'fabric';
 import { getBackgroundContrast, getBackgroundInverted } from './background';
 import { restoreCircleConstraints } from './shapes/circle';
-import { DEFAULT_CONTROL_STYLE } from './styles';
+import { getControlStyle } from './styles';
+import { getCanvasTheme } from './theme';
 import type { CanvasJSON } from './types';
 
 /**
@@ -25,8 +26,6 @@ const strokeBaseMap = new WeakMap<FabricObject, number>();
  * the visual-only border radius before saving.
  */
 const borderRadiusBaseMap = new WeakMap<Rect, { rx: number; ry: number }>();
-
-const DEFAULT_VIEW_BORDER_RADIUS = 4;
 
 /**
  * Enable zoom-independent stroke widths on a canvas.
@@ -72,26 +71,18 @@ export function enableScaledStrokes(canvas: FabricCanvas): () => void {
  * Keep border radii visually constant on Rects loaded via {@link loadCanvas}.
  *
  * On every render, each tracked Rect's `rx`/`ry` is recalculated as
- * `VIEW_BORDER_RADIUS / scale` so corners always appear circular regardless
- * of non-uniform scaling. The original rx/ry values are stored in an internal
- * WeakMap and automatically restored before serialization by
+ * `theme.shape.borderRadius / scale`, so corners look the same regardless of
+ * non-uniform scaling. The radius is read from the canvas theme on every
+ * render, so theme changes apply immediately. The original rx/ry values are
+ * stored in an internal WeakMap and restored before serialization by
  * {@link serializeCanvas}.
  *
  * Returns a cleanup function that removes the listener and restores all
  * rx/ry values to their originals.
  */
-export interface ScaledBorderRadiusOptions {
-  /** Visual border radius in pixels. Default: 4. */
-  radius?: number;
-}
-
-export function enableScaledBorderRadius(
-  canvas: FabricCanvas,
-  options?: ScaledBorderRadiusOptions,
-): () => void {
-  const radius = options?.radius ?? DEFAULT_VIEW_BORDER_RADIUS;
-
+export function enableScaledBorderRadius(canvas: FabricCanvas): () => void {
   function applyScaledBorderRadius() {
+    const radius = getCanvasTheme(canvas).shape.borderRadius;
     canvas.forEachObject((obj) => {
       if (!(obj instanceof Rect)) return;
       if (!borderRadiusBaseMap.has(obj)) return;
@@ -324,10 +315,11 @@ export interface LoadCanvasOptions {
    */
   filter?: (obj: FabricObject) => boolean;
   /**
-   * Visual border radius applied to loaded Rects (excluding circles and DEVICE objects).
-   * Pass a number to customize, or `false` to skip entirely. Default: `4`.
+   * Apply the theme's visual border radius (`theme.shape.borderRadius`) to
+   * loaded Rects, excluding circles and DEVICE objects. Pass `false` to
+   * skip. Default: `true`.
    */
-  borderRadius?: number | false;
+  borderRadius?: boolean;
 }
 
 /**
@@ -412,6 +404,9 @@ export async function loadCanvas(
   });
 
   // Re-apply per-object state that Fabric does not persist through serialization.
+  const theme = getCanvasTheme(canvas);
+  const controlStyle = getControlStyle(theme);
+  const applyBorderRadius = options?.borderRadius !== false;
   canvas.forEachObject((obj) => {
     // Strip legacy `strokeWidthBase` from obj.data — the old canvas stored the
     // base stroke width by mutating data. The new canvas uses internal WeakMaps.
@@ -421,7 +416,7 @@ export async function loadCanvas(
     }
     // Control styling (borderColor, cornerColor, etc.) is absent from Fabric's
     // default toObject output, so we restore it explicitly for all objects.
-    obj.set(DEFAULT_CONTROL_STYLE);
+    obj.set(controlStyle);
     // Circle-specific constraints (control visibility, lock flags).
     if (obj.shapeType === 'circle' && obj instanceof Rect) {
       restoreCircleConstraints(obj);
@@ -429,17 +424,18 @@ export async function loadCanvas(
     // Apply visual border radius to Rects (excluding circles and DEVICE objects).
     // Compensate for non-uniform scaling so corners appear circular.
     // Original values are stored so serializeCanvas can strip them before saving.
-    const borderRadius = options?.borderRadius ?? DEFAULT_VIEW_BORDER_RADIUS;
     if (
-      borderRadius !== false &&
+      applyBorderRadius &&
       obj instanceof Rect &&
       obj.shapeType !== 'circle' &&
       obj.data?.type !== 'DEVICE'
     ) {
       borderRadiusBaseMap.set(obj, { rx: obj.rx ?? 0, ry: obj.ry ?? 0 });
-      const rx = borderRadius / (obj.scaleX ?? 1);
-      const ry = borderRadius / (obj.scaleY ?? 1);
-      obj.set({ rx, ry });
+      const radius = theme.shape.borderRadius;
+      obj.set({
+        rx: radius / (obj.scaleX ?? 1),
+        ry: radius / (obj.scaleY ?? 1),
+      });
     }
   });
   canvas.requestRenderAll();

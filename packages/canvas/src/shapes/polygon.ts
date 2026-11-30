@@ -1,6 +1,7 @@
 import { Canvas as FabricCanvas, Polygon } from 'fabric';
 import type { Point2D, ShapeStyleOptions } from '../types';
-import { DEFAULT_SHAPE_STYLE } from '../styles';
+import { getShapeStyle } from '../styles';
+import { getCanvasTheme } from '../theme';
 
 export interface PolygonOptions extends ShapeStyleOptions {
   points: Point2D[];
@@ -17,7 +18,10 @@ export function createPolygon(
   options: PolygonOptions,
 ): Polygon {
   const { points, ...rest } = options;
-  const polygon = new Polygon(points, { ...DEFAULT_SHAPE_STYLE, ...rest });
+  const polygon = new Polygon(points, {
+    ...getShapeStyle(getCanvasTheme(canvas)),
+    ...rest,
+  });
   canvas.add(polygon);
   canvas.requestRenderAll();
   return polygon;
@@ -40,7 +44,12 @@ export function createPolygonAtPoint(
       { x: width, y: height },
       { x: 0, y: height },
     ],
-    { ...DEFAULT_SHAPE_STYLE, left: point.x, top: point.y, ...style },
+    {
+      ...getShapeStyle(getCanvasTheme(canvas)),
+      left: point.x,
+      top: point.y,
+      ...style,
+    },
   );
   canvas.add(polygon);
   canvas.requestRenderAll();
@@ -68,7 +77,7 @@ export function createPolygonFromDrag(
       { x: width, y: height },
       { x: 0, y: height },
     ],
-    { ...DEFAULT_SHAPE_STYLE, left, top, ...options },
+    { ...getShapeStyle(getCanvasTheme(canvas)), left, top, ...options },
   );
   canvas.add(polygon);
   canvas.requestRenderAll();
@@ -86,7 +95,7 @@ export function createPolygonFromVertices(
 ): Polygon {
   const polygon = new Polygon(
     points.map((p) => ({ x: p.x, y: p.y })),
-    { ...DEFAULT_SHAPE_STYLE, ...options },
+    { ...getShapeStyle(getCanvasTheme(canvas)), ...options },
   );
   canvas.add(polygon);
   canvas.requestRenderAll();

@@ -16,9 +16,9 @@ import {
   enableScaledStrokes,
   enableScaledBorderRadius,
   loadCanvas,
-  type ScaledBorderRadiusOptions,
 } from '../serialization';
 import { fitViewportToBackground, setBackgroundInverted } from '../background';
+import { setCanvasTheme, type CanvasThemeInput } from '../theme';
 import { useViewportActions, syncZoom } from './shared';
 import type { CanvasJSON } from '../types';
 
@@ -32,6 +32,13 @@ export interface ViewObjectStyle {
 }
 
 export interface UseViewCanvasOptions {
+  /**
+   * Colours and sizes for everything the canvas draws. Pass only the keys
+   * you want to change; the rest keep their defaults (`defaultCanvasTheme`).
+   * Compared by value: when the values change, the canvas restyles without
+   * remounting.
+   */
+  theme?: CanvasThemeInput;
   /** Configure pan and zoom. Pass `false` to disable, or options to customize. Default: enabled. */
   panAndZoom?: boolean | PanAndZoomOptions;
   /**
@@ -49,10 +56,10 @@ export interface UseViewCanvasOptions {
    */
   autoFitToBackground?: boolean;
   /**
-   * Visual border radius applied to loaded Rects (via `loadCanvas`).
-   * Pass a number to customize (default: 4), or `false` to disable.
+   * Apply the theme's visual border radius (`theme.shape.borderRadius`) to
+   * loaded Rects. Pass `false` to disable. Default: enabled.
    */
-  borderRadius?: number | false;
+  borderRadius?: boolean;
   /**
    * Canvas data to load automatically after initialisation.
    * When provided, `loadCanvas` is called internally before the user's
@@ -115,16 +122,14 @@ export function useViewCanvas(options?: UseViewCanvasOptions) {
       canvasRef.current = canvas;
       const opts = optionsRef.current;
 
+      setCanvasTheme(canvas, opts?.theme);
+
       if (opts?.scaledStrokes !== false) {
         enableScaledStrokes(canvas);
       }
 
       if (opts?.borderRadius !== false) {
-        const borderRadiusOpts: ScaledBorderRadiusOptions | undefined =
-          typeof opts?.borderRadius === 'number'
-            ? { radius: opts.borderRadius }
-            : undefined;
-        enableScaledBorderRadius(canvas, borderRadiusOpts);
+        enableScaledBorderRadius(canvas);
       }
 
       if (opts?.panAndZoom !== false) {
@@ -192,6 +197,15 @@ export function useViewCanvas(options?: UseViewCanvasOptions) {
     // onReady and panAndZoom are intentionally excluded — we only initialize once
     [],
   );
+
+  // Re-apply the theme when its values change. Compared by value, so an
+  // inline object literal does not restyle on every render.
+  const themeKey = JSON.stringify(options?.theme ?? {});
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setCanvasTheme(canvas, optionsRef.current?.theme);
+  }, [themeKey]);
 
   // React to invertBackground/lockLightMode changes after initial load
   useEffect(() => {

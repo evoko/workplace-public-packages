@@ -60,10 +60,3 @@ export const POLYGON_CLOSE_THRESHOLD = 10;
 export const DEFAULT_IMAGE_MAX_SIZE = 4096;
 /** Default min image dimension (images smaller on both axes are rejected). */
 export const DEFAULT_IMAGE_MIN_SIZE = 480;
-
-// --- Vertex edit handles ---
-
-export const DEFAULT_VERTEX_HANDLE_RADIUS = 6;
-export const DEFAULT_VERTEX_HANDLE_FILL = '#ffffff';
-export const DEFAULT_VERTEX_HANDLE_STROKE = '#2196f3';
-export const DEFAULT_VERTEX_HANDLE_STROKE_WIDTH = 2;

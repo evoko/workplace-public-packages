@@ -6,22 +6,15 @@ import {
   util,
 } from 'fabric';
 import type { Point2D } from '../types';
-import {
-  DEFAULT_VERTEX_HANDLE_RADIUS,
-  DEFAULT_VERTEX_HANDLE_FILL,
-  DEFAULT_VERTEX_HANDLE_STROKE,
-  DEFAULT_VERTEX_HANDLE_STROKE_WIDTH,
-} from '../constants';
+import { getCanvasTheme, type CanvasTheme } from '../theme';
 import { createInteractionSnapping } from './interactionSnapping';
 
 export interface VertexEditOptions {
-  handleRadius?: number;
-  handleFill?: string;
-  handleStroke?: string;
-  handleStrokeWidth?: number;
   /** Called when vertex editing is exited (via Escape, empty-canvas click, or cleanup). */
   onExit?: () => void;
 }
+
+type HandleTheme = CanvasTheme['vertexHandle'];
 
 // --- Coordinate helpers ---
 
@@ -59,29 +52,29 @@ function screenToScene(
   return util.transformPoint(new Point(screenX, screenY), inv);
 }
 
-function createHandleElement(
-  radius: number,
-  fill: string,
-  stroke: string,
-  strokeWidth: number,
-): HTMLDivElement {
+/** Create a handle element with structural styles only; see {@link styleHandle}. */
+function createHandleElement(): HTMLDivElement {
   const el = document.createElement('div');
-  const size = radius * 2;
   el.style.cssText = [
     'position: absolute',
-    `width: ${size}px`,
-    `height: ${size}px`,
-    `margin-left: ${-radius}px`,
-    `margin-top: ${-radius}px`,
     'border-radius: 50%',
-    `background: ${fill}`,
-    `border: ${strokeWidth}px solid ${stroke}`,
     'box-sizing: border-box',
     'pointer-events: auto',
     'cursor: grab',
     'touch-action: none',
   ].join('; ');
   return el;
+}
+
+/** Apply the theme's size and colours to a handle. */
+function styleHandle(el: HTMLDivElement, theme: HandleTheme): void {
+  const size = theme.radius * 2;
+  el.style.width = `${size}px`;
+  el.style.height = `${size}px`;
+  el.style.marginLeft = `${-theme.radius}px`;
+  el.style.marginTop = `${-theme.radius}px`;
+  el.style.background = theme.fill;
+  el.style.border = `${theme.strokeWidth}px solid ${theme.stroke}`;
 }
 
 function positionHandle(
@@ -98,8 +91,9 @@ function positionHandle(
 
 /**
  * Enable vertex editing on a polygon.
- * Creates draggable DOM circle handles at each vertex. Dragging a handle
- * updates the polygon's shape in real-time with cursor snapping support.
+ * Creates draggable DOM circle handles at each vertex, styled by the canvas
+ * theme's `vertexHandle` values (restyled when the theme changes). Dragging
+ * a handle updates the polygon's shape in real-time with cursor snapping.
  *
  * Exit by pressing Escape or clicking on empty canvas.
  *
@@ -112,12 +106,7 @@ export function enableVertexEdit(
 ): () => void {
   let exited = false;
   let draggingIndex: number | null = null;
-
-  const handleRadius = options?.handleRadius ?? DEFAULT_VERTEX_HANDLE_RADIUS;
-  const handleFill = options?.handleFill ?? DEFAULT_VERTEX_HANDLE_FILL;
-  const handleStroke = options?.handleStroke ?? DEFAULT_VERTEX_HANDLE_STROKE;
-  const handleStrokeWidth =
-    options?.handleStrokeWidth ?? DEFAULT_VERTEX_HANDLE_STROKE_WIDTH;
+  let handleTheme = getCanvasTheme(canvas).vertexHandle;
 
   // Save previous state so we can restore on cleanup
   const previousState = {
@@ -172,12 +161,8 @@ export function enableVertexEdit(
   const points = polygon.points;
 
   for (let i = 0; i < points.length; i++) {
-    const handle = createHandleElement(
-      handleRadius,
-      handleFill,
-      handleStroke,
-      handleStrokeWidth,
-    );
+    const handle = createHandleElement();
+    styleHandle(handle, handleTheme);
     positionHandle(handle, localPointToScene(polygon, points[i]), canvas);
     container.appendChild(handle);
     handles.push(handle);
@@ -248,8 +233,14 @@ export function enableVertexEdit(
     }
   }
 
-  // Reposition handles when viewport changes (zoom/pan)
+  // Restyle handles after a theme change, and reposition them when the
+  // viewport changes (zoom/pan).
   const afterRender = () => {
+    const currentTheme = getCanvasTheme(canvas).vertexHandle;
+    if (currentTheme !== handleTheme) {
+      handleTheme = currentTheme;
+      for (const handle of handles) styleHandle(handle, currentTheme);
+    }
     if (draggingIndex === null) {
       repositionAllHandles();
     }

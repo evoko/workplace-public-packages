@@ -12,11 +12,8 @@ import type {
   SnappableInteractionOptions,
 } from '../types';
 import { createPolygonFromVertices } from '../shapes';
-import {
-  DEFAULT_DRAG_SHAPE_STYLE,
-  DEFAULT_GUIDELINE_SHAPE_STYLE,
-  DEFAULT_SHAPE_STYLE,
-} from '../styles';
+import { getPreviewStyle } from '../styles';
+import { getCanvasTheme } from '../theme';
 import {
   POLYGON_CLOSE_THRESHOLD,
   DEFAULT_ANGLE_SNAP_INTERVAL,
@@ -228,23 +225,30 @@ export function enableDrawToCreate(
 
   options?.viewport?.setEnabled(false);
 
-  const lineStyle = {
-    stroke: options?.style?.stroke ?? DEFAULT_DRAG_SHAPE_STYLE.stroke,
-    strokeWidth:
-      options?.style?.strokeWidth ?? DEFAULT_DRAG_SHAPE_STYLE.strokeWidth,
-    strokeUniform: true,
-    selectable: false,
-    evented: false,
+  /** Solid style for edges already placed. `options.style` beats the theme. */
+  const edgeLineStyle = () => {
+    const { preview } = getCanvasTheme(canvas);
+    return {
+      stroke: options?.style?.stroke ?? preview.edgeStroke,
+      strokeWidth: options?.style?.strokeWidth ?? preview.strokeWidth,
+      strokeUniform: true,
+      selectable: false,
+      evented: false,
+    };
   };
 
-  const guideLineStyle = {
-    stroke: options?.style?.stroke ?? DEFAULT_GUIDELINE_SHAPE_STYLE.stroke,
-    strokeWidth:
-      options?.style?.strokeWidth ?? DEFAULT_GUIDELINE_SHAPE_STYLE.strokeWidth,
-    strokeUniform: true,
-    selectable: false,
-    evented: false,
-  } as const;
+  /** Dashed style for the lines that follow the cursor. `options.style` beats the theme. */
+  const guideLineStyle = () => {
+    const { preview } = getCanvasTheme(canvas);
+    return {
+      stroke: options?.style?.stroke ?? preview.stroke,
+      strokeWidth: options?.style?.strokeWidth ?? preview.strokeWidth,
+      strokeUniform: true,
+      strokeDashArray: [...preview.dashArray],
+      selectable: false,
+      evented: false,
+    };
+  };
 
   const removePreviewElements = () => {
     for (const marker of markers) {
@@ -311,12 +315,13 @@ export function enableDrawToCreate(
     points.push({ x, y });
 
     // Add vertex marker
+    const { preview } = getCanvasTheme(canvas);
     const marker = new Circle({
       left: x,
       top: y,
-      radius: 4,
-      fill: DEFAULT_SHAPE_STYLE.stroke,
-      stroke: DEFAULT_SHAPE_STYLE.stroke,
+      radius: preview.vertexRadius,
+      fill: preview.vertexFill,
+      stroke: preview.vertexFill,
       strokeWidth: 1,
       strokeUniform: true,
       selectable: false,
@@ -329,7 +334,7 @@ export function enableDrawToCreate(
     // Add edge line from previous vertex to this one
     if (points.length >= 2) {
       const prev = points[points.length - 2];
-      const edge = new Line([prev.x, prev.y, x, y], lineStyle);
+      const edge = new Line([prev.x, prev.y, x, y], edgeLineStyle());
       edgeLines.push(edge);
       trackPreviewElement(edge);
       canvas.add(edge);
@@ -381,7 +386,7 @@ export function enableDrawToCreate(
         canvas.selection = false;
 
         dragPreviewRect = new Rect({
-          ...DEFAULT_GUIDELINE_SHAPE_STYLE,
+          ...getPreviewStyle(getCanvasTheme(canvas)),
           left: dragStartX,
           top: dragStartY,
           width: 0,
@@ -428,10 +433,7 @@ export function enableDrawToCreate(
       untrackPreviewElement(trackingLine);
       canvas.remove(trackingLine);
     }
-    trackingLine = new Line([lastPoint.x, lastPoint.y, x, y], {
-      ...guideLineStyle,
-      strokeDashArray: [5, 5],
-    });
+    trackingLine = new Line([lastPoint.x, lastPoint.y, x, y], guideLineStyle());
     trackPreviewElement(trackingLine);
     canvas.add(trackingLine);
 
@@ -442,10 +444,10 @@ export function enableDrawToCreate(
       closingLine = null;
     }
     if (points.length >= 3) {
-      closingLine = new Line([x, y, points[0].x, points[0].y], {
-        ...guideLineStyle,
-        strokeDashArray: [5, 5],
-      });
+      closingLine = new Line(
+        [x, y, points[0].x, points[0].y],
+        guideLineStyle(),
+      );
       trackPreviewElement(closingLine);
       canvas.add(closingLine);
     }

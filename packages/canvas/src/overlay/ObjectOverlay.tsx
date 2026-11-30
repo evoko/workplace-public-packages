@@ -1,12 +1,17 @@
-import { useEffect, useRef, type RefObject, type ReactNode } from 'react';
-import { Stack } from '@mui/material';
-import type { StackProps } from '@mui/material';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type RefObject,
+  type ReactNode,
+} from 'react';
 import type { Canvas as FabricCanvas, FabricObject } from 'fabric';
 import { util } from 'fabric';
 import { useCanvasRef } from '../context/useCanvasRef';
 import { useIsInsideOverlayContainer } from './OverlayContainer';
 
-export interface ObjectOverlayProps extends StackProps {
+export interface ObjectOverlayProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Ref to the Fabric canvas instance.
    * Optional when rendered inside a {@link ViewCanvasProvider} or
@@ -19,21 +24,36 @@ export interface ObjectOverlayProps extends StackProps {
   children?: ReactNode;
 }
 
+/** Defaults; `style` is merged on top. */
+const baseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  pointerEvents: 'none',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 1,
+  willChange: 'transform',
+};
+
 /**
- * A MUI `Stack` positioned absolutely over a Fabric canvas object, sized to
- * the object's screen-space dimensions and kept in sync with pan, zoom, move,
+ * A `<div>` positioned absolutely over a Fabric canvas object, sized to the
+ * object's screen-space dimensions and kept in sync with pan, zoom, move,
  * scale, and rotate transforms.
  *
  * When rendered inside an {@link OverlayContainer}, positioning excludes the
  * viewport translation (the container handles it), and position is cached so
  * that pan-only frames require **zero DOM writes** on individual overlays.
  *
- * Default styles: `position: absolute`, `pointerEvents: none`,
- * `alignItems: center`, `justifyContent: center`, `zIndex: 1`.
- * All can be overridden via the `sx` prop.
+ * Default styles: flex column, `position: absolute`, `pointerEvents: none`,
+ * centred content, `zIndex: 1`. Override any of them with `style`; add
+ * styles with `className`. `transform`, `width` and `height` are written by
+ * the overlay on every frame, so do not set them.
  *
  * Must be rendered inside a container that is `position: relative` and wraps
- * the `<Canvas>` component (e.g. the `canvasOverlay` slot of `DemoLayout`).
+ * the `<Canvas>` component.
  *
  * @example
  * ```tsx
@@ -55,7 +75,7 @@ export interface ObjectOverlayProps extends StackProps {
 export function ObjectOverlay({
   canvasRef: canvasRefProp,
   object,
-  sx,
+  style,
   children,
   ...rest
 }: ObjectOverlayProps) {
@@ -63,7 +83,7 @@ export function ObjectOverlay({
   const canvasRef = canvasRefProp ?? contextCanvasRef;
   const insideContainer = useIsInsideOverlayContainer();
 
-  const stackRef = useRef<HTMLDivElement>(null);
+  const elementRef = useRef<HTMLDivElement>(null);
   // Cache previous transform and size to skip redundant DOM writes.
   // During pan inside an OverlayContainer, position is unchanged
   // (container handles the translation) so all writes are skipped.
@@ -74,7 +94,7 @@ export function ObjectOverlay({
     if (!canvas || !object) return;
 
     function update() {
-      const el = stackRef.current;
+      const el = elementRef.current;
       if (!el || !canvas || !object) return;
 
       const zoom = canvas.getZoom();
@@ -150,24 +170,8 @@ export function ObjectOverlay({
   if (!object) return null;
 
   return (
-    <Stack
-      ref={stackRef}
-      sx={[
-        {
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          pointerEvents: 'none',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 1,
-          willChange: 'transform',
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...rest}
-    >
+    <div {...rest} ref={elementRef} style={{ ...baseStyle, ...style }}>
       {children}
-    </Stack>
+    </div>
   );
 }

@@ -1,6 +1,7 @@
 import { Canvas as FabricCanvas, type FabricObject, Point } from 'fabric';
 import { getSnapPoints } from './snapPoints';
 import { computeSnapMargin, DEFAULT_SNAP_MARGIN } from '../constants';
+import { drawGuides } from './guideRendering';
 
 export interface CursorSnapResult {
   /** The snapped point (or original if no snap occurred). */
@@ -36,12 +37,6 @@ export interface CursorSnapOptions {
    * Default: `true`. Pass `false` to use a fixed margin regardless of size.
    */
   scaleWithCanvasSize?: boolean;
-}
-
-export interface GuidelineStyle {
-  color?: string;
-  width?: number;
-  xSize?: number;
 }
 
 /**
@@ -116,67 +111,31 @@ export function snapCursorPoint(
 }
 
 /**
- * Draw alignment guidelines on the canvas top context based on a snap result.
- * Renders lines from the snapped point to the alignment target points,
- * with X markers at both endpoints.
+ * Draw guides for a snap result on the canvas top layer: a line from each
+ * alignment target to the snapped point, with x markers at both ends.
+ * Styled by the canvas theme's `guides` values.
  */
 export function drawCursorGuidelines(
   canvas: FabricCanvas,
   snapResult: CursorSnapResult,
-  style?: GuidelineStyle,
 ): void {
   if (!snapResult.snapped) return;
+  const to = snapResult.point;
 
-  const ctx = canvas.getTopContext();
-  const vt = canvas.viewportTransform;
-  const zoom = canvas.getZoom();
-  const color = style?.color ?? 'rgba(255,0,0,0.9)';
-  const width = style?.width ?? 1;
-  const xSize = (style?.xSize ?? 2.4) / zoom;
-
-  ctx.save();
-  ctx.transform(vt[0], vt[1], vt[2], vt[3], vt[4], vt[5]);
-  ctx.lineWidth = width / zoom;
-  ctx.strokeStyle = color;
-
-  if (snapResult.snapX && snapResult.alignTargetsX) {
-    const to = snapResult.point;
-    for (const from of snapResult.alignTargetsX) {
-      ctx.beginPath();
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(to.x, to.y);
-      ctx.stroke();
-      drawXMarker(ctx, from, xSize);
+  drawGuides(canvas, (paint) => {
+    const axes = [
+      snapResult.snapX ? snapResult.alignTargetsX : undefined,
+      snapResult.snapY ? snapResult.alignTargetsY : undefined,
+    ];
+    for (const targets of axes) {
+      if (!targets) continue;
+      for (const from of targets) {
+        paint.segment(from, to);
+        paint.marker(from);
+      }
+      paint.marker(to);
     }
-    drawXMarker(ctx, new Point(to.x, to.y), xSize);
-  }
-
-  if (snapResult.snapY && snapResult.alignTargetsY) {
-    const to = snapResult.point;
-    for (const from of snapResult.alignTargetsY) {
-      ctx.beginPath();
-      ctx.moveTo(from.x, from.y);
-      ctx.lineTo(to.x, to.y);
-      ctx.stroke();
-      drawXMarker(ctx, from, xSize);
-    }
-    drawXMarker(ctx, new Point(to.x, to.y), xSize);
-  }
-
-  ctx.restore();
-}
-
-function drawXMarker(
-  ctx: CanvasRenderingContext2D,
-  point: Point,
-  size: number,
-): void {
-  ctx.beginPath();
-  ctx.moveTo(point.x - size, point.y - size);
-  ctx.lineTo(point.x + size, point.y + size);
-  ctx.moveTo(point.x + size, point.y - size);
-  ctx.lineTo(point.x - size, point.y + size);
-  ctx.stroke();
+  });
 }
 
 /** Clear the canvas top context to remove previous guidelines. */

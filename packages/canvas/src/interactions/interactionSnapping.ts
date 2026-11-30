@@ -5,7 +5,6 @@ import {
   getSnapPoints,
   drawCursorGuidelines,
   type CursorSnapResult,
-  type GuidelineStyle,
 } from '../alignment';
 
 /**
@@ -61,10 +60,6 @@ export function createInteractionSnapping(
 
   const snapMargin =
     typeof options?.snapping === 'object' ? options.snapping.margin : undefined;
-  const guidelineStyle: GuidelineStyle | undefined =
-    typeof options?.snapping === 'object'
-      ? options.snapping.guidelineStyle
-      : undefined;
 
   const excludeSet = new Set<FabricObject>();
   let cachedTargetPoints: Point[] | null = null;
@@ -98,7 +93,7 @@ export function createInteractionSnapping(
 
   const afterRender = () => {
     if (lastSnapResult) {
-      drawCursorGuidelines(canvas, lastSnapResult, guidelineStyle);
+      drawCursorGuidelines(canvas, lastSnapResult);
     }
   };
 

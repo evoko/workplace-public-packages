@@ -12,7 +12,7 @@ import { enablePanAndZoom } from '@bwp-web/canvas';
 const controller = enablePanAndZoom(canvas, {
   minZoom: 0.1,
   maxZoom: 10,
-  zoomFactor: 0.999,    // scroll sensitivity
+  zoomFactor: 0.999, // scroll sensitivity
   initialMode: 'select', // 'select' or 'pan'
 });
 ```
@@ -21,22 +21,22 @@ const controller = enablePanAndZoom(canvas, {
 
 ### Input controls
 
-| Input | Action |
-|---|---|
-| Scroll wheel | Zoom in/out toward cursor |
-| Cmd/Ctrl + drag | Pan (in select mode) |
-| Middle mouse drag | Pan (in any mode) |
-| Pinch gesture | Zoom (touch devices) |
-| Click + drag | Pan (in pan mode) or select (in select mode) |
+| Input             | Action                                       |
+| ----------------- | -------------------------------------------- |
+| Scroll wheel      | Zoom in/out toward cursor                    |
+| Cmd/Ctrl + drag   | Pan (in select mode)                         |
+| Middle mouse drag | Pan (in any mode)                            |
+| Pinch gesture     | Zoom (touch devices)                         |
+| Click + drag      | Pan (in pan mode) or select (in select mode) |
 
 ### Options (`PanAndZoomOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `minZoom` | `number` | `0.1` | Minimum zoom level |
-| `maxZoom` | `number` | `10` | Maximum zoom level |
-| `zoomFactor` | `number` | `0.999` | Scroll zoom sensitivity |
-| `initialMode` | `ViewportMode` | `'select'` | Starting mode |
+| Option        | Type           | Default    | Description             |
+| ------------- | -------------- | ---------- | ----------------------- |
+| `minZoom`     | `number`       | `0.1`      | Minimum zoom level      |
+| `maxZoom`     | `number`       | `10`       | Maximum zoom level      |
+| `zoomFactor`  | `number`       | `0.999`    | Scroll zoom sensitivity |
+| `initialMode` | `ViewportMode` | `'select'` | Starting mode           |
 
 ---
 
@@ -44,16 +44,16 @@ const controller = enablePanAndZoom(canvas, {
 
 Returned by `enablePanAndZoom`. Also available through the hooks' `viewport` property.
 
-| Method | Description |
-|---|---|
-| `setMode(mode)` | Switch between `'select'` and `'pan'` mode |
-| `getMode()` | Get current mode |
-| `setEnabled(enabled)` | Enable/disable all viewport input |
-| `zoomIn(factor?)` | Zoom in toward canvas center by a multiplier (default: `1.2` = 20%) |
-| `zoomOut(factor?)` | Zoom out from canvas center by a multiplier (default: `1.2` = 20%) |
-| `panToObject(object, options?)` | Pan viewport to center on a specific object |
-| `zoomToFit(object, options?)` | Zoom and pan viewport to fit a specific object |
-| `cleanup()` | Remove all event listeners |
+| Method                          | Description                                                         |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `setMode(mode)`                 | Switch between `'select'` and `'pan'` mode                          |
+| `getMode()`                     | Get current mode                                                    |
+| `setEnabled(enabled)`           | Enable/disable all viewport input                                   |
+| `zoomIn(factor?)`               | Zoom in toward canvas center by a multiplier (default: `1.2` = 20%) |
+| `zoomOut(factor?)`              | Zoom out from canvas center by a multiplier (default: `1.2` = 20%)  |
+| `panToObject(object, options?)` | Pan viewport to center on a specific object                         |
+| `zoomToFit(object, options?)`   | Zoom and pan viewport to fit a specific object                      |
+| `cleanup()`                     | Remove all event listeners                                          |
 
 ---
 
@@ -98,10 +98,10 @@ editor.viewport.panToObject(targetObject, { animate: true, duration: 400 });
 
 ### Options (`PanToObjectOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `animate` | `boolean` | `false` | Animate the pan with an ease-out cubic transition |
-| `duration` | `number` | `300` | Animation duration in milliseconds (when `animate` is true) |
+| Option     | Type      | Default | Description                                                 |
+| ---------- | --------- | ------- | ----------------------------------------------------------- |
+| `animate`  | `boolean` | `false` | Animate the pan with an ease-out cubic transition           |
+| `duration` | `number`  | `300`   | Animation duration in milliseconds (when `animate` is true) |
 
 ---
 
@@ -116,6 +116,6 @@ editor.viewport.zoomToFit(targetObject, { padding: 0.2 }); // 20% padding
 
 ### Options (`ZoomToFitOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `padding` | `number` | `0.1` | Padding fraction (0.1 = 10% on each side) |
+| Option    | Type     | Default | Description                               |
+| --------- | -------- | ------- | ----------------------------------------- |
+| `padding` | `number` | `0.1`   | Padding fraction (0.1 = 10% on each side) |

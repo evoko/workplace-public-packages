@@ -1,4 +1,4 @@
-import { type Canvas, type FabricObject, Point, util } from 'fabric';
+import { type Canvas, type FabricObject, type Point, util } from 'fabric';
 import { computeSnapMargin, DEFAULT_SNAP_MARGIN } from '../constants';
 import { getSnapPoints } from './snapPoints';
 import {
@@ -13,107 +13,15 @@ import {
   collectVerticalSnapOffset,
   collectHorizontalSnapOffset,
 } from './objectAlignmentMath';
+import { drawGuides } from './guideRendering';
 
-// --- Alignment guideline rendering (inlined from objectAlignmentRendering) ---
-
-interface AlignmentRenderConfig {
-  canvas: Canvas;
-  width: number;
-  color: string;
-  xSize: number;
-  lineDash?: number[];
-}
-
-function drawXMarker(
-  ctx: CanvasRenderingContext2D,
-  point: Point,
-  size: number,
-): void {
-  ctx.save();
-  ctx.translate(point.x, point.y);
-  ctx.beginPath();
-  ctx.moveTo(-size, -size);
-  ctx.lineTo(size, size);
-  ctx.moveTo(size, -size);
-  ctx.lineTo(-size, size);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function drawAlignmentLine(
-  config: AlignmentRenderConfig,
-  origin: Point,
-  target: Point,
-): void {
-  const ctx = config.canvas.getTopContext();
-  const vt = config.canvas.viewportTransform;
-  const zoom = config.canvas.getZoom();
-  ctx.save();
-  ctx.transform(...vt);
-  ctx.lineWidth = config.width / zoom;
-  if (config.lineDash) ctx.setLineDash(config.lineDash);
-  ctx.strokeStyle = config.color;
-  ctx.beginPath();
-  ctx.moveTo(origin.x, origin.y);
-  ctx.lineTo(target.x, target.y);
-  ctx.stroke();
-  if (config.lineDash) ctx.setLineDash([]);
-  drawXMarker(ctx, origin, config.xSize / zoom);
-  drawXMarker(ctx, target, config.xSize / zoom);
-  ctx.restore();
-}
-
-function drawMarkerList(
-  config: AlignmentRenderConfig,
-  lines: AlignmentLine[],
-): void {
-  const ctx = config.canvas.getTopContext();
-  const vt = config.canvas.viewportTransform;
-  const zoom = config.canvas.getZoom();
-  const markerSize = config.xSize / zoom;
-  ctx.save();
-  ctx.transform(...vt);
-  ctx.lineWidth = config.width / zoom;
-  ctx.strokeStyle = config.color;
-  for (const item of lines) drawXMarker(ctx, item.target, markerSize);
-  ctx.restore();
-}
-
-function drawVerticalAlignmentLines(
-  config: AlignmentRenderConfig,
-  lines: Set<string>,
-): void {
-  for (const v of lines) {
-    const { origin, target }: AlignmentLine = JSON.parse(v);
-    const from = { x: target.x, y: origin.y } as Point;
-    drawAlignmentLine(config, from, target as Point);
-  }
-}
-
-function drawHorizontalAlignmentLines(
-  config: AlignmentRenderConfig,
-  lines: Set<string>,
-): void {
-  for (const h of lines) {
-    const { origin, target }: AlignmentLine = JSON.parse(h);
-    const from = { x: origin.x, y: target.y } as Point;
-    drawAlignmentLine(config, from, target as Point);
-  }
-}
-
-// --- Object alignment options & guides ---
-
+/**
+ * Snapping behaviour for object alignment. Guide appearance comes from the
+ * canvas theme's `guides` values.
+ */
 export interface ObjectAlignmentOptions {
   /** At what distance from the shape does alignment begin? Default: 6. */
   margin?: number;
-  /** Aligning line width. Default: 1. */
-  width?: number;
-  /** Aligning line color. Default: 'rgba(255,0,0,0.9)'. */
-  color?: string;
-  /** Endpoint marker size. Default: 2.4. */
-  xSize?: number;
-  /** Dashed line style. */
-  lineDash?: number[];
   /**
    * Scale the snap margin proportionally with canvas size.
    * Uses `max(width, height) / 1000` as a multiplier so large canvases
@@ -139,13 +47,13 @@ function adjustCornerForFlip(corner: string, target: FabricObject): string {
 
 /**
  * Orchestrates object alignment guidelines on a Fabric canvas.
- * Listens to move/scale/resize events and delegates to math and rendering modules.
+ * Listens to move/scale/resize events, snaps the target, and draws guides
+ * styled by the canvas theme.
  */
 class ObjectAlignmentGuides {
   private canvas: Canvas;
   private margin: number;
   private scaleWithCanvasSize: boolean;
-  private renderConfig: AlignmentRenderConfig;
 
   private horizontalLines = new Set<string>();
   private verticalLines = new Set<string>();
@@ -156,13 +64,6 @@ class ObjectAlignmentGuides {
     this.canvas = canvas;
     this.margin = opts?.margin ?? DEFAULT_SNAP_MARGIN;
     this.scaleWithCanvasSize = opts?.scaleWithCanvasSize ?? true;
-    this.renderConfig = {
-      canvas,
-      width: opts?.width ?? 1,
-      color: opts?.color ?? 'rgba(255,0,0,0.9)',
-      xSize: opts?.xSize ?? 2.4,
-      lineDash: opts?.lineDash,
-    };
 
     this.mouseUp = this.mouseUp.bind(this);
     this.onMoving = this.onMoving.bind(this);
@@ -334,17 +235,36 @@ class ObjectAlignmentGuides {
   }
 
   private afterRender() {
-    if (this.markersOnly) {
-      const lines: AlignmentLine[] = [];
-      for (const v of this.verticalLines)
-        lines.push(JSON.parse(v) as AlignmentLine);
-      for (const h of this.horizontalLines)
-        lines.push(JSON.parse(h) as AlignmentLine);
-      drawMarkerList(this.renderConfig, lines);
-    } else {
-      drawVerticalAlignmentLines(this.renderConfig, this.verticalLines);
-      drawHorizontalAlignmentLines(this.renderConfig, this.horizontalLines);
+    if (this.verticalLines.size === 0 && this.horizontalLines.size === 0) {
+      return;
     }
+    const vertical = [...this.verticalLines].map(
+      (v) => JSON.parse(v) as AlignmentLine,
+    );
+    const horizontal = [...this.horizontalLines].map(
+      (h) => JSON.parse(h) as AlignmentLine,
+    );
+
+    drawGuides(this.canvas, (paint) => {
+      if (this.markersOnly) {
+        for (const line of [...vertical, ...horizontal]) {
+          paint.marker(line.target);
+        }
+        return;
+      }
+      for (const { origin, target } of vertical) {
+        const from = { x: target.x, y: origin.y };
+        paint.segment(from, target);
+        paint.marker(from);
+        paint.marker(target);
+      }
+      for (const { origin, target } of horizontal) {
+        const from = { x: origin.x, y: target.y };
+        paint.segment(from, target);
+        paint.marker(from);
+        paint.marker(target);
+      }
+    });
   }
 }
 

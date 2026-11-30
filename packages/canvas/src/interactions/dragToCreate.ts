@@ -5,7 +5,8 @@ import type {
   ShapeStyleOptions,
   SnappableInteractionOptions,
 } from '../types';
-import { DEFAULT_GUIDELINE_SHAPE_STYLE } from '../styles';
+import { getPreviewStyle } from '../styles';
+import { getCanvasTheme } from '../theme';
 import { MIN_DRAG_SIZE } from '../constants';
 import { restoreViewport, createShiftKeyTracker } from './shared';
 import { createInteractionSnapping } from './interactionSnapping';
@@ -97,7 +98,7 @@ export function enableDragToCreate(
     canvas.selection = false;
 
     previewRect = new Rect({
-      ...DEFAULT_GUIDELINE_SHAPE_STYLE,
+      ...getPreviewStyle(getCanvasTheme(canvas)),
       left: startX,
       top: startY,
       width: 0,

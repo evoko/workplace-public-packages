@@ -12,81 +12,86 @@ Full-featured editing hook with shape creation, selection, pan/zoom, alignment, 
 
 ```tsx
 const canvas = useEditCanvas({
-  canvasData: savedJson,   // auto-load canvas data (objects available via canvas.objects)
+  theme: { accent: '#1863D3' }, // colours and sizes (see theming.md)
+  canvasData: savedJson, // auto-load canvas data (objects available via canvas.objects)
   filter: (obj) => ids.includes(obj.data?.id), // filter loaded objects
   invertBackground: isDarkMode, // reactive background inversion
-  enableAlignment: true,   // master toggle for all alignment/snapping
-  scaledStrokes: true,     // zoom-independent stroke widths
+  enableAlignment: true, // master toggle for all alignment/snapping
+  scaledStrokes: true, // zoom-independent stroke widths
   keyboardShortcuts: true, // Delete/Backspace to remove selected
-  vertexEdit: true,        // double-click polygon to edit vertices
-  panAndZoom: true,        // scroll to zoom, Cmd/Ctrl+drag to pan
+  vertexEdit: true, // double-click polygon to edit vertices
+  panAndZoom: true, // scroll to zoom, Cmd/Ctrl+drag to pan
   rotationSnap: { interval: 15 }, // Shift+rotate snaps to 15 degrees
   autoFitToBackground: true, // auto-fit viewport to background image
-  backgroundResize: true,  // auto-downscale large uploaded images
-  trackChanges: true,      // expose isDirty / resetDirty
+  backgroundResize: true, // auto-downscale large uploaded images
+  trackChanges: true, // expose isDirty / resetDirty
   onReady: (canvas) => {}, // called after canvasData load + features init
 });
 ```
 
 ### Return value
 
-| Property | Type | Description |
-|---|---|---|
-| `onReady` | `(canvas) => void` | Pass to `<Canvas onReady={...}>` |
-| `canvasRef` | `RefObject<FabricCanvas>` | Direct access to the Fabric canvas |
-| `zoom` | `number` | Current zoom level (reactive) |
-| `objects` | `FabricObject[]` | Canvas objects (reactive). Populated from `canvasData` on load, and kept in sync as objects are added or removed at runtime |
-| `isLoading` | `boolean` | Whether canvas data is currently being loaded |
-| `selected` | `FabricObject[]` | Currently selected objects (reactive) |
-| `isEditingVertices` | `boolean` | Whether vertex edit mode is active (reactive) |
-| `viewport.mode` | `ViewportMode` | Current viewport mode (`'select'` or `'pan'`) |
-| `viewport.setMode` | `(mode) => void` | Switch viewport mode |
-| `viewport.reset` | `() => void` | Reset viewport (fits to background if present) |
-| `viewport.zoomIn` | `(step?) => void` | Zoom in toward center |
-| `viewport.zoomOut` | `(step?) => void` | Zoom out from center |
-| `viewport.panToObject` | `(object, options?) => void` | Pan viewport to center on an object |
-| `viewport.zoomToFit` | `(object, options?) => void` | Zoom and pan to fit a specific object |
-| `setMode` | `(setup \| null) => void` | Activate an interaction mode or deactivate |
-| `setBackground` | `(url, opts?) => Promise<FabricImage>` | Load a background image (see below) |
-| `isDirty` | `boolean` | Whether canvas has been modified since last `resetDirty()`. Enabled by default (disable via `trackChanges: false`) |
-| `resetDirty` | `() => void` | Reset the dirty flag (e.g. after a successful save) |
-| `markDirty` | `() => void` | Manually mark the canvas as dirty (e.g. after a custom operation) |
-| `undo` | `() => Promise<void>` | Undo last change (requires `history: true`) |
-| `redo` | `() => Promise<void>` | Redo previously undone change (requires `history: true`) |
-| `canUndo` | `boolean` | Whether undo is available (reactive, requires `history: true`) |
-| `canRedo` | `boolean` | Whether redo is available (reactive, requires `history: true`) |
-| `lockLightMode` | `boolean \| undefined` | Whether the canvas is locked to light mode. Read from loaded canvas data |
-| `setLockLightMode` | `(value: boolean) => void` | Update lockLightMode on both the canvas instance and React state |
+| Property               | Type                                   | Description                                                                                                                 |
+| ---------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `onReady`              | `(canvas) => void`                     | Pass to `<Canvas onReady={...}>`                                                                                            |
+| `canvasRef`            | `RefObject<FabricCanvas>`              | Direct access to the Fabric canvas                                                                                          |
+| `zoom`                 | `number`                               | Current zoom level (reactive)                                                                                               |
+| `objects`              | `FabricObject[]`                       | Canvas objects (reactive). Populated from `canvasData` on load, and kept in sync as objects are added or removed at runtime |
+| `isLoading`            | `boolean`                              | Whether canvas data is currently being loaded                                                                               |
+| `selected`             | `FabricObject[]`                       | Currently selected objects (reactive)                                                                                       |
+| `isEditingVertices`    | `boolean`                              | Whether vertex edit mode is active (reactive)                                                                               |
+| `viewport.mode`        | `ViewportMode`                         | Current viewport mode (`'select'` or `'pan'`)                                                                               |
+| `viewport.setMode`     | `(mode) => void`                       | Switch viewport mode                                                                                                        |
+| `viewport.reset`       | `() => void`                           | Reset viewport (fits to background if present)                                                                              |
+| `viewport.zoomIn`      | `(step?) => void`                      | Zoom in toward center                                                                                                       |
+| `viewport.zoomOut`     | `(step?) => void`                      | Zoom out from center                                                                                                        |
+| `viewport.panToObject` | `(object, options?) => void`           | Pan viewport to center on an object                                                                                         |
+| `viewport.zoomToFit`   | `(object, options?) => void`           | Zoom and pan to fit a specific object                                                                                       |
+| `setMode`              | `(setup \| null) => void`              | Activate an interaction mode or deactivate                                                                                  |
+| `setBackground`        | `(url, opts?) => Promise<FabricImage>` | Load a background image (see below)                                                                                         |
+| `isDirty`              | `boolean`                              | Whether canvas has been modified since last `resetDirty()`. Enabled by default (disable via `trackChanges: false`)          |
+| `resetDirty`           | `() => void`                           | Reset the dirty flag (e.g. after a successful save)                                                                         |
+| `markDirty`            | `() => void`                           | Manually mark the canvas as dirty (e.g. after a custom operation)                                                           |
+| `undo`                 | `() => Promise<void>`                  | Undo last change (requires `history: true`)                                                                                 |
+| `redo`                 | `() => Promise<void>`                  | Redo previously undone change (requires `history: true`)                                                                    |
+| `canUndo`              | `boolean`                              | Whether undo is available (reactive, requires `history: true`)                                                              |
+| `canRedo`              | `boolean`                              | Whether redo is available (reactive, requires `history: true`)                                                              |
+| `lockLightMode`        | `boolean \| undefined`                 | Whether the canvas is locked to light mode. Read from loaded canvas data                                                    |
+| `setLockLightMode`     | `(value: boolean) => void`             | Update lockLightMode on both the canvas instance and React state                                                            |
 
 ### Options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `enableAlignment` | `boolean` | `true` | Master toggle for all alignment guides and cursor snapping |
-| `alignment` | `boolean \| ObjectAlignmentOptions` | `true` | Object alignment guides on move/scale |
-| `rotationSnap` | `boolean \| RotationSnapOptions` | `true` | Shift+rotate angle snapping |
-| `scaledStrokes` | `boolean` | `true` | Keep stroke widths constant at any zoom level |
+| Option            | Type                                | Default | Description                                                                                                           |
+| ----------------- | ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| `theme`           | `CanvasThemeInput`                  | —       | Colours and sizes for everything the canvas draws. Partial; reactive (compared by value). See [Theming](./theming.md) |
+| `enableAlignment` | `boolean`                           | `true`  | Master toggle for all alignment guides and cursor snapping                                                            |
+| `alignment`       | `boolean \| ObjectAlignmentOptions` | `true`  | Object alignment guides on move/scale                                                                                 |
+| `rotationSnap`    | `boolean \| RotationSnapOptions`    | `true`  | Shift+rotate angle snapping                                                                                           |
+| `scaledStrokes`   | `boolean`                           | `true`  | Keep stroke widths constant at any zoom level                                                                         |
 
 > **Border radius scaling** is automatically enabled in both `useEditCanvas` and `useViewCanvas`. Objects loaded via `loadCanvas` get a visual border radius that stays uniform regardless of non-uniform scaling. See [Serialization — `enableScaledBorderRadius`](./serialization.md#enablescaledborderradiuscanvas---void).
-| `keyboardShortcuts` | `boolean` | `true` | Delete/Backspace to remove selected objects |
-| `vertexEdit` | `boolean` | `true` | Double-click polygon to edit vertices |
-| `panAndZoom` | `boolean \| PanAndZoomOptions` | `true` | Pan and zoom controls |
-| `autoFitToBackground` | `boolean` | `true` | Auto-fit viewport to background image after `onReady` |
-| `backgroundResize` | `boolean \| ResizeImageOptions` | `true` | Auto-downscale large images on upload |
-| `trackChanges` | `boolean` | `true` | Track canvas mutations (object + background changes) and expose `isDirty` / `resetDirty` / `markDirty` |
-| `borderRadius` | `number \| false` | `4` | Visual border radius for loaded Rects. Pass `false` to disable |
-| `history` | `boolean \| HistoryOptions` | `false` | Enable snapshot-based undo/redo |
-| `canvasData` | `CanvasJSON \| object` | — | Canvas data to load automatically. Objects available via `objects` return value |
-| `filter` | `(obj: FabricObject) => boolean` | — | Filter function for loaded objects. Only relevant when `canvasData` is provided |
-| `invertBackground` | `boolean` | — | Whether background should be inverted. Reactive — changes apply automatically |
-| `onReady` | `(canvas) => void \| Promise<void>` | — | Called after canvasData load + features init |
+> | `keyboardShortcuts` | `boolean` | `true` | Delete/Backspace to remove selected objects |
+> | `vertexEdit` | `boolean` | `true` | Double-click polygon to edit vertices |
+> | `panAndZoom` | `boolean \| PanAndZoomOptions` | `true` | Pan and zoom controls |
+> | `autoFitToBackground` | `boolean` | `true` | Auto-fit viewport to background image after `onReady` |
+> | `backgroundResize` | `boolean \| ResizeImageOptions` | `true` | Auto-downscale large images on upload |
+> | `trackChanges` | `boolean` | `true` | Track canvas mutations (object + background changes) and expose `isDirty` / `resetDirty` / `markDirty` |
+> | `borderRadius` | `boolean` | `true` | Apply the theme's visual border radius (`theme.shape.borderRadius`) to loaded Rects. Pass `false` to disable |
+> | `history` | `boolean \| HistoryOptions` | `false` | Enable snapshot-based undo/redo |
+> | `canvasData` | `CanvasJSON \| object` | — | Canvas data to load automatically. Objects available via `objects` return value |
+> | `filter` | `(obj: FabricObject) => boolean` | — | Filter function for loaded objects. Only relevant when `canvasData` is provided |
+> | `invertBackground` | `boolean` | — | Whether background should be inverted. Reactive — changes apply automatically |
+> | `onReady` | `(canvas) => void \| Promise<void>` | — | Called after canvasData load + features init |
 
 ### `setMode` — interaction mode lifecycle
 
 ```tsx
 // Activate drag-to-create mode
 canvas.setMode((c, viewport) =>
-  enableDragToCreate(c, factory, { viewport, onCreated: () => canvas.setMode(null) }),
+  enableDragToCreate(c, factory, {
+    viewport,
+    onCreated: () => canvas.setMode(null),
+  }),
 );
 
 // Deactivate — automatically calls cleanup from the previous mode
@@ -135,10 +140,10 @@ Enable with `history: true` (or pass `{ maxSize: 50 }` to customize). The hook l
 ```tsx
 const canvas = useEditCanvas({ history: true });
 
-canvas.undo();    // restore previous state
-canvas.redo();    // restore next state
-canvas.canUndo;   // boolean (reactive)
-canvas.canRedo;   // boolean (reactive)
+canvas.undo(); // restore previous state
+canvas.redo(); // restore next state
+canvas.canUndo; // boolean (reactive)
+canvas.canRedo; // boolean (reactive)
 ```
 
 An initial snapshot is captured after `onReady` resolves, so loaded data is included as the baseline state.
@@ -151,48 +156,49 @@ Read-only hook. Objects cannot be selected, created, edited, or deleted. The can
 
 ```tsx
 const canvas = useViewCanvas({
-  canvasData: savedJson,     // auto-load canvas data
+  canvasData: savedJson, // auto-load canvas data
   filter: (obj) => objectIds.includes(obj.data?.id),
   invertBackground: isDarkMode, // reactive background inversion
   scaledStrokes: true,
   panAndZoom: true,
   autoFitToBackground: true,
-  borderRadius: 4,
+  theme: { shape: { borderRadius: 4 } },
 });
 
 // objects and loading state available from the hook:
-canvas.objects;   // FabricObject[]
+canvas.objects; // FabricObject[]
 canvas.isLoading; // boolean
 ```
 
 ### Options
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `borderRadius` | `number \| false` | `4` | Visual border radius for loaded Rects. Pass `false` to disable |
-| `canvasData` | `CanvasJSON \| object` | — | Canvas data to load automatically. Objects available via `objects` return value |
-| `filter` | `(obj: FabricObject) => boolean` | — | Filter function for loaded objects. Only relevant when `canvasData` is provided |
-| `invertBackground` | `boolean` | — | Whether background should be inverted. Reactive — changes apply automatically |
-| `onReady` | `(canvas) => void \| Promise<void>` | — | Called after canvasData load + features init |
+| Option             | Type                                | Default | Description                                                                                                           |
+| ------------------ | ----------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------- |
+| `theme`            | `CanvasThemeInput`                  | —       | Colours and sizes for everything the canvas draws. Partial; reactive (compared by value). See [Theming](./theming.md) |
+| `borderRadius`     | `boolean`                           | `true`  | Apply the theme's visual border radius (`theme.shape.borderRadius`) to loaded Rects. Pass `false` to disable          |
+| `canvasData`       | `CanvasJSON \| object`              | —       | Canvas data to load automatically. Objects available via `objects` return value                                       |
+| `filter`           | `(obj: FabricObject) => boolean`    | —       | Filter function for loaded objects. Only relevant when `canvasData` is provided                                       |
+| `invertBackground` | `boolean`                           | —       | Whether background should be inverted. Reactive — changes apply automatically                                         |
+| `onReady`          | `(canvas) => void \| Promise<void>` | —       | Called after canvasData load + features init                                                                          |
 
 ### Return value
 
-| Property | Type | Description |
-|---|---|---|
-| `onReady` | `(canvas) => void` | Pass to `<Canvas onReady={...}>` |
-| `canvasRef` | `RefObject<FabricCanvas>` | Direct access to the Fabric canvas |
-| `zoom` | `number` | Current zoom level (reactive) |
-| `objects` | `FabricObject[]` | Loaded objects (reactive). Populated when `canvasData` is provided |
-| `isLoading` | `boolean` | Whether canvas data is currently being loaded |
-| `viewport.reset` | `() => void` | Reset viewport |
-| `viewport.zoomIn` | `(step?) => void` | Zoom in |
-| `viewport.zoomOut` | `(step?) => void` | Zoom out |
-| `viewport.panToObject` | `(object, options?) => void` | Pan viewport to center on an object |
-| `viewport.zoomToFit` | `(object, options?) => void` | Zoom and pan to fit a specific object |
-| `setObjectStyle` | `(id, style) => void` | Update one object by `data.id` |
-| `setObjectStyles` | `(Record<id, style>) => void` | Batch-update multiple objects by `data.id` |
-| `setObjectStyleByType` | `(type, style) => void` | Update all objects matching `data.type` |
-| `lockLightMode` | `boolean \| undefined` | Whether the canvas is locked to light mode. Read from loaded canvas data |
+| Property               | Type                          | Description                                                              |
+| ---------------------- | ----------------------------- | ------------------------------------------------------------------------ |
+| `onReady`              | `(canvas) => void`            | Pass to `<Canvas onReady={...}>`                                         |
+| `canvasRef`            | `RefObject<FabricCanvas>`     | Direct access to the Fabric canvas                                       |
+| `zoom`                 | `number`                      | Current zoom level (reactive)                                            |
+| `objects`              | `FabricObject[]`              | Loaded objects (reactive). Populated when `canvasData` is provided       |
+| `isLoading`            | `boolean`                     | Whether canvas data is currently being loaded                            |
+| `viewport.reset`       | `() => void`                  | Reset viewport                                                           |
+| `viewport.zoomIn`      | `(step?) => void`             | Zoom in                                                                  |
+| `viewport.zoomOut`     | `(step?) => void`             | Zoom out                                                                 |
+| `viewport.panToObject` | `(object, options?) => void`  | Pan viewport to center on an object                                      |
+| `viewport.zoomToFit`   | `(object, options?) => void`  | Zoom and pan to fit a specific object                                    |
+| `setObjectStyle`       | `(id, style) => void`         | Update one object by `data.id`                                           |
+| `setObjectStyles`      | `(Record<id, style>) => void` | Batch-update multiple objects by `data.id`                               |
+| `setObjectStyleByType` | `(type, style) => void`       | Update all objects matching `data.type`                                  |
+| `lockLightMode`        | `boolean \| undefined`        | Whether the canvas is locked to light mode. Read from loaded canvas data |
 
 ### `ViewObjectStyle`
 
@@ -234,11 +240,11 @@ When multiple sibling components need access to canvas state (dirty flag, viewpo
 
 Each provider internally splits state into **three React contexts** for performance:
 
-| Context | Contains | Changes when |
-|---|---|---|
-| **Ref context** (shared) | `canvasRef` | Never (stable ref) |
-| **Viewport context** | `zoom`, `viewport` | Every scroll/zoom |
-| **State context** | Everything else (`selected`, `isDirty`, `objects`, …) | Selection, dirty, undo/redo, etc. |
+| Context                  | Contains                                              | Changes when                      |
+| ------------------------ | ----------------------------------------------------- | --------------------------------- |
+| **Ref context** (shared) | `canvasRef`                                           | Never (stable ref)                |
+| **Viewport context**     | `zoom`, `viewport`                                    | Every scroll/zoom                 |
+| **State context**        | Everything else (`selected`, `isDirty`, `objects`, …) | Selection, dirty, undo/redo, etc. |
 
 This means `ObjectOverlay`, `useCanvasEvents`, `useCanvasTooltip`, and `useCanvasClick` — which only need `canvasRef` — do **not** re-render when zoom, selection, or other state changes. Consumers can use fine-grained hooks to subscribe to only the slice they need.
 
@@ -255,11 +261,13 @@ import {
 
 function App() {
   return (
-    <EditCanvasProvider options={{
-      canvasData: savedJson,
-      invertBackground: isDarkMode,
-      history: true,
-    }}>
+    <EditCanvasProvider
+      options={{
+        canvasData: savedJson,
+        invertBackground: isDarkMode,
+        history: true,
+      }}
+    >
       <MyCanvas />
       <BottomAppBar />
       <ZoomDisplay />
@@ -276,7 +284,15 @@ function MyCanvas() {
 function BottomAppBar() {
   // State only — does NOT re-render on zoom/scroll
   const { isDirty, resetDirty } = useEditCanvasState();
-  return <SaveButton disabled={!isDirty} onClick={() => { save(); resetDirty(); }} />;
+  return (
+    <SaveButton
+      disabled={!isDirty}
+      onClick={() => {
+        save();
+        resetDirty();
+      }}
+    />
+  );
 }
 
 function ZoomDisplay() {
@@ -288,11 +304,11 @@ function ZoomDisplay() {
 
 ### Context hooks
 
-| Hook | Subscribes to | Use for |
-|---|---|---|
-| `useEditCanvasContext()` | All three contexts | Full API access (backward compatible) |
-| `useEditCanvasViewport()` | Viewport context only | Zoom displays, viewport toolbars |
-| `useEditCanvasState()` | State context only | Save buttons, selection panels, undo/redo UI |
+| Hook                      | Subscribes to         | Use for                                      |
+| ------------------------- | --------------------- | -------------------------------------------- |
+| `useEditCanvasContext()`  | All three contexts    | Full API access (backward compatible)        |
+| `useEditCanvasViewport()` | Viewport context only | Zoom displays, viewport toolbars             |
+| `useEditCanvasState()`    | State context only    | Save buttons, selection panels, undo/redo UI |
 
 `useEditCanvasContext()` returns the same shape as `useEditCanvas()` — all properties listed in the [return value table](#return-value) are available. Throws if called outside of an `EditCanvasProvider`.
 
@@ -310,11 +326,13 @@ import {
 
 function App() {
   return (
-    <ViewCanvasProvider options={{
-      canvasData: savedJson,
-      invertBackground: isDarkMode,
-      scaledStrokes: true,
-    }}>
+    <ViewCanvasProvider
+      options={{
+        canvasData: savedJson,
+        invertBackground: isDarkMode,
+        scaledStrokes: true,
+      }}
+    >
       <MyCanvas />
       <MyToolbar />
     </ViewCanvasProvider>
@@ -329,15 +347,17 @@ function MyCanvas() {
 function MyToolbar() {
   // Viewport only — does NOT re-render on objects/loading changes
   const { viewport } = useViewCanvasViewport();
-  return <ZoomControls onZoomIn={viewport.zoomIn} onZoomOut={viewport.zoomOut} />;
+  return (
+    <ZoomControls onZoomIn={viewport.zoomIn} onZoomOut={viewport.zoomOut} />
+  );
 }
 ```
 
-| Hook | Subscribes to | Use for |
-|---|---|---|
-| `useViewCanvasContext()` | All three contexts | Full API access (backward compatible) |
-| `useViewCanvasViewport()` | Viewport context only | Zoom displays, viewport toolbars |
-| `useViewCanvasState()` | State context only | Object lists, loading indicators |
+| Hook                      | Subscribes to         | Use for                               |
+| ------------------------- | --------------------- | ------------------------------------- |
+| `useViewCanvasContext()`  | All three contexts    | Full API access (backward compatible) |
+| `useViewCanvasViewport()` | Viewport context only | Zoom displays, viewport toolbars      |
+| `useViewCanvasState()`    | State context only    | Object lists, loading indicators      |
 
 A non-throwing variant `useViewCanvasContextSafe()` returns `null` when called outside a provider.
 
@@ -369,16 +389,18 @@ The explicit `canvasRef` prop/argument is still supported for use outside of a p
 ```tsx
 // Without context — pass canvasRef explicitly
 const tooltip = useCanvasTooltip(canvasRef, { getContent: (obj) => obj.data });
-<ObjectOverlay canvasRef={canvasRef} object={obj}>...</ObjectOverlay>
+<ObjectOverlay canvasRef={canvasRef} object={obj}>
+  ...
+</ObjectOverlay>;
 ```
 
 ### When to use hooks vs context
 
-| Pattern | Use when |
-|---|---|
-| `useEditCanvas()` directly | Single component owns the canvas, no sibling access needed |
-| `<EditCanvasProvider>` + `useEditCanvasContext()` | Multiple siblings need canvas state; simple code, re-renders on any change |
-| `<EditCanvasProvider>` + fine-grained hooks | Multiple siblings need canvas state; optimal performance with selective subscriptions |
+| Pattern                                           | Use when                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `useEditCanvas()` directly                        | Single component owns the canvas, no sibling access needed                            |
+| `<EditCanvasProvider>` + `useEditCanvasContext()` | Multiple siblings need canvas state; simple code, re-renders on any change            |
+| `<EditCanvasProvider>` + fine-grained hooks       | Multiple siblings need canvas state; optimal performance with selective subscriptions |
 
 The hooks and providers are interchangeable — the provider simply wraps the hook in React context. Both support the same options.
 
@@ -389,17 +411,17 @@ The hooks and providers are interchangeable — the provider simply wraps the ho
 A thin React wrapper around a Fabric.js canvas element. By default, the canvas fills its parent container and resizes automatically.
 
 ```tsx
-{/* Auto-fill mode (default) — fills 100% of parent width and height */}
+{
+  /* Auto-fill mode (default) — fills 100% of parent width and height */
+}
 <div style={{ width: 800, height: 600 }}>
   <Canvas onReady={canvas.onReady} />
-</div>
+</div>;
 
-{/* Fixed-size mode — pass both width and height */}
-<Canvas
-  onReady={canvas.onReady}
-  width={800}
-  height={600}
-/>
+{
+  /* Fixed-size mode — pass both width and height */
+}
+<Canvas onReady={canvas.onReady} width={800} height={600} />;
 ```
 
 ### Sizing behavior
@@ -407,15 +429,15 @@ A thin React wrapper around a Fabric.js canvas element. By default, the canvas f
 - **Auto-fill** (default): When `width` and `height` are omitted, the canvas wrapper gets `width: 100%; height: 100%` and a `ResizeObserver` keeps the Fabric canvas in sync with the container. The viewport transform (pan/zoom) is preserved across resize.
 - **Fixed-size**: When both `width` and `height` are provided, the canvas uses those exact dimensions with no resize observer.
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `onReady` | `(canvas: FabricCanvas) => void` | — | Called when the Fabric canvas is initialized |
-| `width` | `number` | — | Canvas width in pixels. Omit for auto-fill |
-| `height` | `number` | — | Canvas height in pixels. Omit for auto-fill |
-| `className` | `string` | — | CSS class for the container div |
-| `style` | `CSSProperties` | — | Inline styles for the container div |
-| `keyboardShortcuts` | `boolean` | `false` | Enable Delete/Backspace shortcuts. Set to `true` when using `<Canvas>` standalone without `useEditCanvas` |
-| `fabricOptions` | `Record<string, unknown>` | — | Additional options passed to the Fabric.js Canvas constructor |
+| Prop                | Type                             | Default | Description                                                                                               |
+| ------------------- | -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `onReady`           | `(canvas: FabricCanvas) => void` | —       | Called when the Fabric canvas is initialized                                                              |
+| `width`             | `number`                         | —       | Canvas width in pixels. Omit for auto-fill                                                                |
+| `height`            | `number`                         | —       | Canvas height in pixels. Omit for auto-fill                                                               |
+| `className`         | `string`                         | —       | CSS class for the container div                                                                           |
+| `style`             | `CSSProperties`                  | —       | Inline styles for the container div                                                                       |
+| `keyboardShortcuts` | `boolean`                        | `false` | Enable Delete/Backspace shortcuts. Set to `true` when using `<Canvas>` standalone without `useEditCanvas` |
+| `fabricOptions`     | `Record<string, unknown>`        | —       | Additional options passed to the Fabric.js Canvas constructor                                             |
 
 ---
 
@@ -481,7 +503,11 @@ return (
     {tooltip.visible && (
       <div
         ref={tooltip.ref}
-        style={{ position: 'absolute', left: tooltip.position.x, top: tooltip.position.y }}
+        style={{
+          position: 'absolute',
+          left: tooltip.position.x,
+          top: tooltip.position.y,
+        }}
       >
         {tooltip.content?.id}
       </div>
@@ -492,19 +518,19 @@ return (
 
 ### Return value (`CanvasTooltipState<T>`)
 
-| Property | Type | Description |
-|---|---|---|
-| `visible` | `boolean` | Whether the tooltip is currently visible |
-| `content` | `T \| null` | Content extracted from the hovered object |
-| `position` | `{ x: number; y: number }` | Screen-space position relative to the canvas container. Set on initial hover |
-| `ref` | `RefObject<HTMLDivElement \| null>` | Attach to the tooltip container element. When attached, position updates during pan/zoom are applied directly to the DOM with no React re-renders |
+| Property   | Type                                | Description                                                                                                                                       |
+| ---------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `visible`  | `boolean`                           | Whether the tooltip is currently visible                                                                                                          |
+| `content`  | `T \| null`                         | Content extracted from the hovered object                                                                                                         |
+| `position` | `{ x: number; y: number }`          | Screen-space position relative to the canvas container. Set on initial hover                                                                      |
+| `ref`      | `RefObject<HTMLDivElement \| null>` | Attach to the tooltip container element. When attached, position updates during pan/zoom are applied directly to the DOM with no React re-renders |
 
 > **Performance:** Attach `tooltip.ref` to the tooltip container for smooth pan/zoom. Without it, `position` is only set on initial hover (when the tooltip first appears). With the ref attached, the element's `style.left` and `style.top` are updated directly on every `after:render` and `mouse:wheel` event — matching the same direct-DOM pattern used by `ObjectOverlay`.
 
 ### Options (`UseCanvasTooltipOptions<T>`)
 
-| Option | Type | Description |
-|---|---|---|
+| Option       | Type                               | Description                                                          |
+| ------------ | ---------------------------------- | -------------------------------------------------------------------- |
 | `getContent` | `(obj: FabricObject) => T \| null` | Extract tooltip content from a hovered object. Return `null` to skip |
 
 ---
@@ -535,10 +561,10 @@ useCanvasClick(view.canvasRef, (target) => {
 
 ### Options (`UseCanvasClickOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `threshold` | `number` | `5` | Max movement in pixels before the gesture is treated as a pan |
-| `maxDuration` | `number` | `300` | Max time in milliseconds for the gesture to count as a click |
+| Option        | Type     | Default | Description                                                   |
+| ------------- | -------- | ------- | ------------------------------------------------------------- |
+| `threshold`   | `number` | `5`     | Max movement in pixels before the gesture is treated as a pan |
+| `maxDuration` | `number` | `300`   | Max time in milliseconds for the gesture to count as a click  |
 
 ---
 
@@ -584,11 +610,11 @@ return (
 
 ### Options (`UseObjectOverlayOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `autoScaleContent` | `boolean` | `true` | Scale the overlay container to the object's actual dimensions (canvas units) and apply a CSS `scale(zoom)` transform so content inside lays out relative to the real object size. Pass `false` to opt out and receive screen-space pixel dimensions instead. Also sets a `--overlay-scale` CSS variable. |
-| `textSelector` | `string` | — | CSS selector for text elements to hide when the scale drops below `textMinScale` |
-| `textMinScale` | `number` | `0.5` | Minimum content scale at which `textSelector` elements remain visible |
+| Option             | Type      | Default | Description                                                                                                                                                                                                                                                                                              |
+| ------------------ | --------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `autoScaleContent` | `boolean` | `true`  | Scale the overlay container to the object's actual dimensions (canvas units) and apply a CSS `scale(zoom)` transform so content inside lays out relative to the real object size. Pass `false` to opt out and receive screen-space pixel dimensions instead. Also sets a `--overlay-scale` CSS variable. |
+| `textSelector`     | `string`  | —       | CSS selector for text elements to hide when the scale drops below `textMinScale`                                                                                                                                                                                                                         |
+| `textMinScale`     | `number`  | `0.5`   | Minimum content scale at which `textSelector` elements remain visible                                                                                                                                                                                                                                    |
 
 ### How it works
 

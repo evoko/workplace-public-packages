@@ -10,11 +10,15 @@ All interaction modes follow the same pattern with `setMode`:
 const canvas = useEditCanvas();
 
 canvas.setMode((c, viewport) =>
-  enableDragToCreate(c, factory, { viewport, onCreated: () => canvas.setMode(null) }),
+  enableDragToCreate(c, factory, {
+    viewport,
+    onCreated: () => canvas.setMode(null),
+  }),
 );
 ```
 
 The `setMode` callback receives:
+
 - `c` — the Fabric canvas instance
 - `viewport` — the `ViewportController` (if pan/zoom is enabled)
 
@@ -31,8 +35,10 @@ const cleanup = enableClickToCreate(
   canvas,
   (c, point) => createRectangleAtPoint(c, point, { width: 100, height: 80 }),
   {
-    onCreated: (obj) => { /* shape created */ },
-    viewport,  // pass to auto-switch from pan to select mode
+    onCreated: (obj) => {
+      /* shape created */
+    },
+    viewport, // pass to auto-switch from pan to select mode
   },
 );
 ```
@@ -77,9 +83,14 @@ By default, a click without dragging does nothing. Pass `clickFactory` to create
 enableDragToCreate(
   canvas,
   (c, bounds) =>
-    createRectangleAtPoint(c, { x: bounds.startX, y: bounds.startY }, {
-      width: bounds.width, height: bounds.height,
-    }),
+    createRectangleAtPoint(
+      c,
+      { x: bounds.startX, y: bounds.startY },
+      {
+        width: bounds.width,
+        height: bounds.height,
+      },
+    ),
   {
     clickFactory: (c, point) =>
       createRectangleAtPoint(c, point, { width: 60, height: 40 }),
@@ -104,16 +115,16 @@ interface DragBounds {
 
 ### Options (`DragToCreateOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `onCreated` | `(obj) => void` | — | Called after shape is created |
-| `onCancel` | `() => void` | — | Called when the user cancels the drag via Escape |
-| `viewport` | `ViewportController` | — | Auto-switches to select mode during drag |
-| `constrainToSquare` | `boolean \| { key? }` | `false` | Hold Shift to constrain aspect ratio to 1:1 |
-| `previewStyle` | `object` | Dashed blue | Style for the drag preview rectangle |
-| `clickFactory` | `(canvas, point: Point2D) => FabricObject` | — | Factory for click-without-drag. If provided, a single click (below `MIN_DRAG_SIZE`) creates a default-sized shape at the click point instead of being ignored |
-| `snapping` | `SnappingOptions` | — | Enable cursor snapping |
-| `enableAlignment` | `boolean` | — | Enable alignment guides |
+| Option              | Type                                       | Default         | Description                                                                                                                                                   |
+| ------------------- | ------------------------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onCreated`         | `(obj) => void`                            | —               | Called after shape is created                                                                                                                                 |
+| `onCancel`          | `() => void`                               | —               | Called when the user cancels the drag via Escape                                                                                                              |
+| `viewport`          | `ViewportController`                       | —               | Auto-switches to select mode during drag                                                                                                                      |
+| `constrainToSquare` | `boolean \| { key? }`                      | `false`         | Hold Shift to constrain aspect ratio to 1:1                                                                                                                   |
+| `previewStyle`      | `object`                                   | theme `preview` | Style for the drag preview rectangle                                                                                                                          |
+| `clickFactory`      | `(canvas, point: Point2D) => FabricObject` | —               | Factory for click-without-drag. If provided, a single click (below `MIN_DRAG_SIZE`) creates a default-sized shape at the click point instead of being ignored |
+| `snapping`          | `SnappingOptions`                          | —               | Enable cursor snapping                                                                                                                                        |
+| `enableAlignment`   | `boolean`                                  | —               | Enable alignment guides                                                                                                                                       |
 
 ---
 
@@ -126,8 +137,8 @@ const cleanup = enableDrawToCreate(canvas, {
   onCreated: (polygon) => canvas.setMode(null),
   viewport,
   style: { fill: '#0066ff1a', stroke: '#0066ff' },
-  data: { type: 'PLACE', id: 'new-place-id' },  // auto-set on created polygon
-  angleSnap: { interval: 15 },  // hold Shift to snap angles to 15 degrees
+  data: { type: 'PLACE', id: 'new-place-id' }, // auto-set on created polygon
+  angleSnap: { interval: 15 }, // hold Shift to snap angles to 15 degrees
   snapping: true,
   enableAlignment: true,
   onCancel: () => canvas.setMode(null),
@@ -136,18 +147,18 @@ const cleanup = enableDrawToCreate(canvas, {
 
 ### Options (`DrawToCreateOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `onCreated` | `(polygon) => void` | — | Called after polygon is closed |
-| `viewport` | `ViewportController` | — | Auto-switches to select mode |
-| `style` | `ShapeStyleOptions` | `DEFAULT_GUIDELINE_SHAPE_STYLE` | Fill/stroke during drawing |
-| `data` | `FabricObject['data']` | — | Metadata to attach to the created polygon (takes precedence over `style.data`) |
-| `angleSnap` | `{ interval? }` | `{ interval: 15 }` | Shift+drag snaps to angle increments |
-| `snapping` | `SnappingOptions` | — | Cursor snapping to existing objects |
-| `enableAlignment` | `boolean` | — | Alignment guides |
-| `onCancel` | `() => void` | — | Called when drawing is cancelled (Escape/Backspace) |
-| `factory` | `(canvas, points: Point2D[]) => FabricObject` | — | Factory function to create the final object from placed vertices. Default: creates a polygon via `createPolygonFromVertices` |
-| `dragOnHold` | `boolean` | `true` | When enabled, pressing and dragging on the first interaction creates a rectangular polygon from the drag bounds (exactly like `enableDragToCreate` for polygons). Shift constrains to a square. Once a vertex has been placed, normal draw behaviour applies. Pass `false` to disable |
+| Option            | Type                                          | Default            | Description                                                                                                                                                                                                                                                                           |
+| ----------------- | --------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onCreated`       | `(polygon) => void`                           | —                  | Called after polygon is closed                                                                                                                                                                                                                                                        |
+| `viewport`        | `ViewportController`                          | —                  | Auto-switches to select mode                                                                                                                                                                                                                                                          |
+| `style`           | `ShapeStyleOptions`                           | theme `shape`      | Style of the created polygon. `stroke` / `strokeWidth` also override the theme for the lines drawn while placing vertices                                                                                                                                                             |
+| `data`            | `FabricObject['data']`                        | —                  | Metadata to attach to the created polygon (takes precedence over `style.data`)                                                                                                                                                                                                        |
+| `angleSnap`       | `{ interval? }`                               | `{ interval: 15 }` | Shift+drag snaps to angle increments                                                                                                                                                                                                                                                  |
+| `snapping`        | `SnappingOptions`                             | —                  | Cursor snapping to existing objects                                                                                                                                                                                                                                                   |
+| `enableAlignment` | `boolean`                                     | —                  | Alignment guides                                                                                                                                                                                                                                                                      |
+| `onCancel`        | `() => void`                                  | —                  | Called when drawing is cancelled (Escape/Backspace)                                                                                                                                                                                                                                   |
+| `factory`         | `(canvas, points: Point2D[]) => FabricObject` | —                  | Factory function to create the final object from placed vertices. Default: creates a polygon via `createPolygonFromVertices`                                                                                                                                                          |
+| `dragOnHold`      | `boolean`                                     | `true`             | When enabled, pressing and dragging on the first interaction creates a rectangular polygon from the drag bounds (exactly like `enableDragToCreate` for polygons). Shift constrains to a square. Once a vertex has been placed, normal draw behaviour applies. Pass `false` to disable |
 
 ### Drawing controls
 
@@ -165,10 +176,6 @@ Edit individual vertices of a polygon. Drag handles appear over each vertex. Thi
 
 ```typescript
 const cleanup = enableVertexEdit(canvas, polygon, {
-  handleRadius: 6,
-  handleFill: '#ffffff',
-  handleStroke: '#0066ff',
-  handleStrokeWidth: 2,
   onExit: () => {
     // called when vertex edit mode exits
   },
@@ -182,13 +189,11 @@ const cleanup = enableVertexEdit(canvas, polygon, {
 
 ### Options (`VertexEditOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `handleRadius` | `number` | `6` | Radius of vertex handles (screen pixels) |
-| `handleFill` | `string` | `'#ffffff'` | Handle fill color |
-| `handleStroke` | `string` | `'#0066ff'` | Handle stroke color |
-| `handleStrokeWidth` | `number` | `2` | Handle stroke width |
-| `onExit` | `() => void` | — | Called when vertex editing is exited (via Escape, empty-canvas click, or cleanup) |
+| Option   | Type         | Default | Description                                                                       |
+| -------- | ------------ | ------- | --------------------------------------------------------------------------------- |
+| `onExit` | `() => void` | —       | Called when vertex editing is exited (via Escape, empty-canvas click, or cleanup) |
+
+Handle size and colours come from `theme.vertexHandle`; see [Theming](./theming.md).
 
 ---
 
@@ -219,8 +224,10 @@ interface SnappableInteractionOptions extends InteractionModeOptions {
 ### `SnappingOptions`
 
 ```typescript
-type SnappingOptions = boolean | {
-  margin?: number;           // snap distance in pixels
-  guidelineStyle?: GuidelineStyle;  // customize guideline appearance
-};
+type SnappingOptions =
+  | boolean
+  | {
+      margin?: number; // snap distance in pixels
+      // guide appearance comes from theme.guides
+    };
 ```

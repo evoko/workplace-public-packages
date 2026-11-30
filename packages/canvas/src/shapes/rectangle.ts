@@ -1,6 +1,7 @@
 import { Canvas as FabricCanvas, Rect } from 'fabric';
 import type { Point2D, ShapeStyleOptions } from '../types';
-import { DEFAULT_SHAPE_STYLE } from '../styles';
+import { getShapeStyle } from '../styles';
+import { getCanvasTheme } from '../theme';
 
 export interface RectangleOptions extends ShapeStyleOptions {
   left: number;
@@ -26,7 +27,10 @@ export function createRectangle(
   canvas: FabricCanvas,
   options: RectangleOptions,
 ): Rect {
-  const rect = new Rect({ ...DEFAULT_SHAPE_STYLE, ...options });
+  const rect = new Rect({
+    ...getShapeStyle(getCanvasTheme(canvas)),
+    ...options,
+  });
   canvas.add(rect);
   canvas.requestRenderAll();
   return rect;
@@ -43,7 +47,7 @@ export function createRectangleAtPoint(
 ): Rect {
   const { width, height, ...style } = options;
   const rect = new Rect({
-    ...DEFAULT_SHAPE_STYLE,
+    ...getShapeStyle(getCanvasTheme(canvas)),
     left: point.x,
     top: point.y,
     width,

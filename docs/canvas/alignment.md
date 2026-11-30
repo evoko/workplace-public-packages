@@ -20,11 +20,8 @@ Shows alignment guidelines when objects are moved or scaled near other objects' 
 import { enableObjectAlignment } from '@bwp-web/canvas';
 
 const cleanup = enableObjectAlignment(canvas, {
-  margin: 6,              // snap distance in pixels
+  margin: 6, // snap distance in pixels
   scaleWithCanvasSize: true, // scale margin proportionally to canvas size
-  color: '#ff0000',       // guideline color
-  width: 1,               // guideline width
-  xSize: 4,               // X-marker size at intersection points
 });
 ```
 
@@ -32,14 +29,13 @@ const cleanup = enableObjectAlignment(canvas, {
 
 ### Options (`ObjectAlignmentOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `margin` | `number` | `6` | Snap distance in pixels |
-| `scaleWithCanvasSize` | `boolean` | `true` | Scale margin with canvas size (useful for large floor plans) |
-| `color` | `string` | `'#ff0000'` | Guideline color |
-| `width` | `number` | `1` | Guideline width |
-| `xSize` | `number` | `4` | Size of X markers at snap points |
-| `lineDash` | `number[]` | — | Dashed line pattern |
+| Option                | Type      | Default | Description                                                  |
+| --------------------- | --------- | ------- | ------------------------------------------------------------ |
+| `margin`              | `number`  | `6`     | Snap distance in pixels                                      |
+| `scaleWithCanvasSize` | `boolean` | `true`  | Scale margin with canvas size (useful for large floor plans) |
+
+Guide appearance (colour, width, marker size, dashes) comes from `theme.guides` and applies to
+object alignment and cursor snapping alike. See [Theming](./theming.md).
 
 ---
 
@@ -52,12 +48,16 @@ Snaps a cursor position to nearby object snap points. Used internally by interac
 ```typescript
 import { snapCursorPoint } from '@bwp-web/canvas';
 
-const result = snapCursorPoint(canvas, { x: 150, y: 200 }, {
-  margin: 6,
-  exclude: new Set([myObject]),  // objects to skip
-  targetPoints: [{ x: 100, y: 100 }],  // additional points to snap to
-  scaleWithCanvasSize: true,
-});
+const result = snapCursorPoint(
+  canvas,
+  { x: 150, y: 200 },
+  {
+    margin: 6,
+    exclude: new Set([myObject]), // objects to skip
+    targetPoints: [{ x: 100, y: 100 }], // additional points to snap to
+    scaleWithCanvasSize: true,
+  },
+);
 
 if (result.snapped) {
   // result.point contains the snapped position
@@ -69,10 +69,10 @@ if (result.snapped) {
 
 ```typescript
 interface CursorSnapResult {
-  point: Point;      // the (possibly snapped) position
-  snapped: boolean;  // whether snapping occurred
-  snapX: boolean;    // snapped on X axis
-  snapY: boolean;    // snapped on Y axis
+  point: Point; // the (possibly snapped) position
+  snapped: boolean; // whether snapping occurred
+  snapX: boolean; // snapped on X axis
+  snapY: boolean; // snapped on Y axis
   alignTargetsX?: Point[]; // X-axis alignment targets (for guidelines)
   alignTargetsY?: Point[]; // Y-axis alignment targets (for guidelines)
 }
@@ -80,12 +80,12 @@ interface CursorSnapResult {
 
 ### `CursorSnapOptions`
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `margin` | `number` | `6` | Snap distance in pixels |
-| `exclude` | `Set<FabricObject>` | — | Objects to ignore for snapping |
-| `targetPoints` | `Point[]` | — | Additional arbitrary points to snap to |
-| `scaleWithCanvasSize` | `boolean` | `true` | Scale margin with canvas size |
+| Option                | Type                | Default | Description                            |
+| --------------------- | ------------------- | ------- | -------------------------------------- |
+| `margin`              | `number`            | `6`     | Snap distance in pixels                |
+| `exclude`             | `Set<FabricObject>` | —       | Objects to ignore for snapping         |
+| `targetPoints`        | `Point[]`           | —       | Additional arbitrary points to snap to |
+| `scaleWithCanvasSize` | `boolean`           | `true`  | Scale margin with canvas size          |
 
 ---
 
@@ -103,9 +103,9 @@ const cleanup = enableRotationSnap(canvas, { interval: 15 }); // snap to 15-degr
 
 ### Options (`RotationSnapOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `interval` | `number` | `15` | Angle increment in degrees |
+| Option     | Type     | Default | Description                |
+| ---------- | -------- | ------- | -------------------------- |
+| `interval` | `number` | `15`    | Angle increment in degrees |
 
 ---
 
@@ -132,8 +132,8 @@ Register a custom snap point extractor for specific object types.
 import { registerSnapPointExtractor } from '@bwp-web/canvas';
 
 registerSnapPointExtractor(
-  (obj) => obj.type === 'triangle',     // matcher
-  (obj) => [/* custom snap points */],  // extractor
+  (obj) => obj.type === 'triangle', // matcher
+  (obj) => [/* custom snap points */], // extractor
 );
 ```
 

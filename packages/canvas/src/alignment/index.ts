@@ -12,8 +12,4 @@ export {
   drawCursorGuidelines,
   clearCursorGuidelines,
 } from './cursorSnapping';
-export type {
-  CursorSnapResult,
-  CursorSnapOptions,
-  GuidelineStyle,
-} from './cursorSnapping';
+export type { CursorSnapResult, CursorSnapOptions } from './cursorSnapping';

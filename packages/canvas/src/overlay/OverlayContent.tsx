@@ -1,13 +1,39 @@
-import { Stack, StackProps } from '@mui/material';
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 
-export interface OverlayContentProps extends StackProps {
+export interface OverlayContentProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /** Padding in pixels between the content and the parent bounds. Default: 6 */
   padding?: number;
   /** Maximum scale factor applied to the content. Default: 2 */
   maxScale?: number;
 }
+
+/** Outer element defaults; `style` is merged on top. */
+const outerBaseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+  height: '100%',
+  alignItems: 'center',
+  justifyContent: 'center',
+  overflow: 'hidden',
+};
+
+/** Inner element: measured at natural size, then scaled. Not overridable. */
+const innerStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  transformOrigin: 'center center',
+  flexShrink: 0,
+  width: 'max-content',
+};
 
 /**
  * Scales its children to fit within the parent's bounds (typically an
@@ -28,7 +54,7 @@ export function OverlayContent({
   children,
   padding = 6,
   maxScale = 2,
-  sx,
+  style,
   ...rest
 }: OverlayContentProps) {
   const outerRef = useRef<HTMLDivElement>(null);
@@ -95,31 +121,10 @@ export function OverlayContent({
   }, [padding, maxScale]);
 
   return (
-    <Stack
-      ref={outerRef}
-      sx={[
-        {
-          width: '100%',
-          height: '100%',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...rest}
-    >
-      <Stack
-        ref={innerRef}
-        sx={{
-          alignItems: 'center',
-          transformOrigin: 'center center',
-          flexShrink: 0,
-          width: 'max-content',
-        }}
-      >
+    <div {...rest} ref={outerRef} style={{ ...outerBaseStyle, ...style }}>
+      <div ref={innerRef} style={innerStyle}>
         {children}
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

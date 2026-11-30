@@ -22,15 +22,15 @@ import {
 
 ```typescript
 const rect = createRectangle(canvas, {
-  left: 100,        // center x
-  top: 80,          // center y
-  width: 140,       // width
-  height: 90,       // height
-  rx: 4,            // border radius x (optional)
-  ry: 4,            // border radius y (optional)
-  fill: '#0066ff1a',  // optional — uses DEFAULT_SHAPE_STYLE if omitted
-  stroke: '#0066ff',  // optional
-  strokeWidth: 2,     // optional
+  left: 100, // center x
+  top: 80, // center y
+  width: 140, // width
+  height: 90, // height
+  rx: 4, // border radius x (optional)
+  ry: 4, // border radius y (optional)
+  fill: '#0066ff1a', // optional — uses theme.shape if omitted
+  stroke: '#0066ff', // optional
+  strokeWidth: 2, // optional
 });
 ```
 
@@ -39,10 +39,14 @@ const rect = createRectangle(canvas, {
 Creates a rectangle centered at the given point. Used with `enableClickToCreate`.
 
 ```typescript
-const rect = createRectangleAtPoint(canvas, { x: 200, y: 150 }, {
-  width: 100,
-  height: 80,
-});
+const rect = createRectangleAtPoint(
+  canvas,
+  { x: 200, y: 150 },
+  {
+    width: 100,
+    height: 80,
+  },
+);
 ```
 
 ### `editRectangle(canvas, rect, changes)`
@@ -60,21 +64,17 @@ editRectangle(canvas, rect, { width: 200, height: 120, left: 50 });
 Circles are implemented as Fabric `Rect` objects with `shapeType: 'circle'` and equal `rx`/`ry` (fully rounded corners). This ensures consistent serialization and selection behavior.
 
 ```typescript
-import {
-  createCircle,
-  createCircleAtPoint,
-  editCircle,
-} from '@bwp-web/canvas';
+import { createCircle, createCircleAtPoint, editCircle } from '@bwp-web/canvas';
 ```
 
 ### `createCircle(canvas, options): Rect`
 
 ```typescript
 const circle = createCircle(canvas, {
-  left: 200,    // center x
-  top: 150,     // center y
-  size: 80,     // diameter
-  fill: '#0066ff',  // optional — uses DEFAULT_CIRCLE_STYLE if omitted
+  left: 200, // center x
+  top: 150, // center y
+  size: 80, // diameter
+  fill: '#0066ff', // optional — uses theme.circle if omitted
 });
 ```
 
@@ -119,7 +119,7 @@ const poly = createPolygon(canvas, {
     { x: 100, y: 80 },
     { x: 20, y: 80 },
   ],
-  left: 300,  // optional offset
+  left: 300, // optional offset
   top: 180,
 });
 ```
@@ -129,10 +129,14 @@ const poly = createPolygon(canvas, {
 Creates a rectangular polygon centered at a point (4 vertices).
 
 ```typescript
-const poly = createPolygonAtPoint(canvas, { x: 200, y: 150 }, {
-  width: 100,
-  height: 80,
-});
+const poly = createPolygonAtPoint(
+  canvas,
+  { x: 200, y: 150 },
+  {
+    width: 100,
+    height: 80,
+  },
+);
 ```
 
 ### `createPolygonFromDrag(canvas, start, end, options?): Polygon`
@@ -182,7 +186,7 @@ interface ShapeStyleOptions {
 }
 ```
 
-When omitted, shapes use the default styles from `DEFAULT_SHAPE_STYLE` (rectangles/polygons) or `DEFAULT_CIRCLE_STYLE` (circles).
+When omitted, shapes use the canvas theme: `theme.shape` (rectangles/polygons) or `theme.circle` (circles), plus `theme.selection` for their handles. See [Theming](./theming.md).
 
 ### `data` — attaching metadata to shapes
 

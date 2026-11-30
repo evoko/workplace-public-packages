@@ -3,10 +3,11 @@ import {
   useContext,
   useEffect,
   useRef,
+  type CSSProperties,
+  type HTMLAttributes,
   type ReactNode,
   type RefObject,
 } from 'react';
-import { Stack } from '@mui/material';
 import type { Canvas as FabricCanvas } from 'fabric';
 import { useCanvasRef } from '../context/useCanvasRef';
 
@@ -21,7 +22,7 @@ export function useIsInsideOverlayContainer(): boolean {
   return useContext(OverlayContainerContext);
 }
 
-export interface OverlayContainerProps {
+export interface OverlayContainerProps extends HTMLAttributes<HTMLDivElement> {
   /**
    * Ref to the Fabric canvas instance. Optional when rendered inside a
    * {@link ViewCanvasProvider} or {@link EditCanvasProvider}.
@@ -29,6 +30,19 @@ export interface OverlayContainerProps {
   canvasRef?: RefObject<FabricCanvas | null>;
   children?: ReactNode;
 }
+
+/** Defaults; `style` is merged on top. `transform` is written on every render. */
+const baseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  position: 'absolute',
+  left: 0,
+  top: 0,
+  width: '100%',
+  height: '100%',
+  pointerEvents: 'none',
+  willChange: 'transform',
+};
 
 /**
  * Wrapper for `ObjectOverlay` elements that optimises panning performance.
@@ -56,7 +70,9 @@ export interface OverlayContainerProps {
  */
 export function OverlayContainer({
   canvasRef: canvasRefProp,
+  style,
   children,
+  ...rest
 }: OverlayContainerProps) {
   const contextCanvasRef = useCanvasRef();
   const canvasRef = canvasRefProp ?? contextCanvasRef;
@@ -85,20 +101,9 @@ export function OverlayContainer({
 
   return (
     <OverlayContainerContext.Provider value={true}>
-      <Stack
-        ref={containerRef}
-        sx={{
-          position: 'absolute',
-          left: 0,
-          top: 0,
-          width: '100%',
-          height: '100%',
-          pointerEvents: 'none',
-          willChange: 'transform',
-        }}
-      >
+      <div {...rest} ref={containerRef} style={{ ...baseStyle, ...style }}>
         {children}
-      </Stack>
+      </div>
     </OverlayContainerContext.Provider>
   );
 }

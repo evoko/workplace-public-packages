@@ -29,11 +29,11 @@ await setBackgroundImage(canvas, url, { preserveContrast: true });
 
 Extends `ResizeImageOptions` with:
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `maxSize` | `number` | `4096` | Maximum dimension in pixels. Resize only triggers when `maxSize` or `minSize` are explicitly passed |
-| `minSize` | `number` | `50` | Minimum dimension — throws if smaller. Resize only triggers when `maxSize` or `minSize` are explicitly passed |
-| `preserveContrast` | `boolean` | `false` | Preserve the current background contrast when replacing the image. Does not trigger resize on its own |
+| Option             | Type      | Default | Description                                                                                                   |
+| ------------------ | --------- | ------- | ------------------------------------------------------------------------------------------------------------- |
+| `maxSize`          | `number`  | `4096`  | Maximum dimension in pixels. Resize only triggers when `maxSize` or `minSize` are explicitly passed           |
+| `minSize`          | `number`  | `50`    | Minimum dimension — throws if smaller. Resize only triggers when `maxSize` or `minSize` are explicitly passed |
+| `preserveContrast` | `boolean` | `false` | Preserve the current background contrast when replacing the image. Does not trigger resize on its own         |
 
 When `preserveContrast` is `true`, the current background contrast is read before loading the new image and re-applied afterwards. Note that `preserveContrast` alone no longer triggers image resize — resize only occurs when `maxSize` or `minSize` are explicitly passed.
 
@@ -51,9 +51,9 @@ fitViewportToBackground(canvas, { padding: 20 });
 
 ### Options (`FitViewportOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `padding` | `number` | `20` | Pixels of padding around the image |
+| Option    | Type     | Default | Description                        |
+| --------- | -------- | ------- | ---------------------------------- |
+| `padding` | `number` | `20`    | Pixels of padding around the image |
 
 > Automatically called by hooks when `autoFitToBackground` is enabled (default).
 
@@ -87,9 +87,9 @@ Set the contrast of the background image.
 Value is clamped to the 0–2 range. Fires `background:modified` on the canvas when the contrast actually changes.
 
 ```typescript
-setBackgroundContrast(canvas, 0.5);  // low contrast
-setBackgroundContrast(canvas, 1);    // normal (default)
-setBackgroundContrast(canvas, 1.8);  // high contrast
+setBackgroundContrast(canvas, 0.5); // low contrast
+setBackgroundContrast(canvas, 1); // normal (default)
+setBackgroundContrast(canvas, 1.8); // high contrast
 ```
 
 ### `getBackgroundContrast(canvas): number`
@@ -109,7 +109,7 @@ const contrast = getBackgroundContrast(canvas); // e.g. 1.8
 Toggle a color inversion filter on the background image. Useful for dark floor plan images. Fires `background:modified` on the canvas when the invert state actually changes.
 
 ```typescript
-setBackgroundInverted(canvas, true);  // apply invert filter
+setBackgroundInverted(canvas, true); // apply invert filter
 setBackgroundInverted(canvas, false); // remove invert filter
 ```
 
@@ -133,32 +133,32 @@ Downscales an image if it exceeds `maxSize`, rejects if smaller than `minSize`. 
 import { resizeImageUrl } from '@bwp-web/canvas';
 
 const result = await resizeImageUrl(dataUrl, {
-  maxSize: 2000,  // max dimension in pixels
-  minSize: 100,   // min dimension — throws if smaller
+  maxSize: 2000, // max dimension in pixels
+  minSize: 100, // min dimension — throws if smaller
 });
 
 console.log(result.width, result.height); // actual dimensions
-console.log(result.wasResized);           // true if downscaled
-console.log(result.url);                  // data URL (possibly resized)
+console.log(result.wasResized); // true if downscaled
+console.log(result.url); // data URL (possibly resized)
 ```
 
 ### `ResizeResult`
 
 ```typescript
 interface ResizeResult {
-  url: string;       // data URL (original or resized)
-  width: number;     // actual width
-  height: number;    // actual height
+  url: string; // data URL (original or resized)
+  width: number; // actual width
+  height: number; // actual height
   wasResized: boolean; // true if downscaling occurred
 }
 ```
 
 ### `ResizeImageOptions`
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `maxSize` | `number` | `4096` | Maximum dimension in pixels |
-| `minSize` | `number` | `50` | Minimum dimension — throws if smaller |
+| Option    | Type     | Default | Description                           |
+| --------- | -------- | ------- | ------------------------------------- |
+| `maxSize` | `number` | `4096`  | Maximum dimension in pixels           |
+| `minSize` | `number` | `50`    | Minimum dimension — throws if smaller |
 
 ---
 
