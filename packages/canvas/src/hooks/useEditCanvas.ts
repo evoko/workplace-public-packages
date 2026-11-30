@@ -24,16 +24,11 @@ import {
   enableRotationSnap,
   type RotationSnapOptions,
 } from '../alignment';
-import {
-  enableVertexEdit,
-  setCanvasAlignmentEnabled,
-  type VertexEditOptions,
-} from '../interactions';
+import { enableVertexEdit, setCanvasAlignmentEnabled } from '../interactions';
 import {
   enableScaledStrokes,
   enableScaledBorderRadius,
   loadCanvas,
-  type ScaledBorderRadiusOptions,
 } from '../serialization';
 import { enableKeyboardShortcuts } from '../keyboard';
 import {
@@ -48,9 +43,17 @@ import {
   type HistoryOptions,
   type HistoryTracker,
 } from '../history';
+import { setCanvasTheme, type CanvasThemeInput } from '../theme';
 import type { ModeSetup, CanvasJSON } from '../types';
 
 export interface UseEditCanvasOptions {
+  /**
+   * Colours and sizes for everything the canvas draws. Pass only the keys
+   * you want to change; the rest keep their defaults (`defaultCanvasTheme`).
+   * Compared by value: when the values change, the canvas restyles without
+   * remounting.
+   */
+  theme?: CanvasThemeInput;
   /** Configure pan and zoom. Pass `false` to disable, or options to customize. Default: enabled. */
   panAndZoom?: boolean | PanAndZoomOptions;
   /** Enable alignment guidelines for object movement/scaling. Pass `false` to disable, or options to customize. Default: enabled. */
@@ -68,11 +71,10 @@ export interface UseEditCanvasOptions {
    */
   enableAlignment?: boolean;
   /**
-   * Enable double-click-to-vertex-edit on polygons.
-   * Pass `false` to disable, or a `VertexEditOptions` object to customize handle appearance.
-   * Default: enabled.
+   * Enable double-click-to-vertex-edit on polygons. Pass `false` to disable.
+   * Handle appearance comes from `theme.vertexHandle`. Default: enabled.
    */
-  vertexEdit?: boolean | VertexEditOptions;
+  vertexEdit?: boolean;
   /**
    * Keep stroke widths visually constant as the user zooms in/out.
    * Pass `false` to disable. Default: enabled.
@@ -108,10 +110,10 @@ export interface UseEditCanvasOptions {
    */
   trackChanges?: boolean;
   /**
-   * Visual border radius applied to loaded Rects (via `loadCanvas`).
-   * Pass a number to customize (default: 4), or `false` to disable.
+   * Apply the theme's visual border radius (`theme.shape.borderRadius`) to
+   * loaded Rects. Pass `false` to disable. Default: enabled.
    */
-  borderRadius?: number | false;
+  borderRadius?: boolean;
   /**
    * Enable snapshot-based undo/redo. Pass `true` for defaults, or an options
    * object to customize `maxSize` (default: 50) and `debounce` (default: 300ms).
@@ -254,16 +256,14 @@ export function useEditCanvas(options?: UseEditCanvasOptions) {
       // --- Feature setup (strokes, viewport, alignment, etc.) ---
 
       function setupFeatures() {
+        setCanvasTheme(canvas, opts?.theme);
+
         if (opts?.scaledStrokes !== false) {
           enableScaledStrokes(canvas);
         }
 
         if (opts?.borderRadius !== false) {
-          const borderRadiusOpts: ScaledBorderRadiusOptions | undefined =
-            typeof opts?.borderRadius === 'number'
-              ? { radius: opts.borderRadius }
-              : undefined;
-          enableScaledBorderRadius(canvas, borderRadiusOpts);
+          enableScaledBorderRadius(canvas);
         }
 
         if (opts?.keyboardShortcuts !== false) {
@@ -355,8 +355,6 @@ export function useEditCanvas(options?: UseEditCanvasOptions) {
         }
 
         if (opts?.vertexEdit !== false) {
-          const vertexOpts =
-            typeof opts?.vertexEdit === 'object' ? opts.vertexEdit : undefined;
           canvas.on('mouse:dblclick', (e) => {
             if (e.target && e.target instanceof Polygon) {
               vertexEditCleanupRef.current?.();
@@ -364,7 +362,6 @@ export function useEditCanvas(options?: UseEditCanvasOptions) {
                 canvas,
                 e.target,
                 {
-                  ...vertexOpts,
                   onExit: () => {
                     vertexEditCleanupRef.current = null;
                     setIsEditingVertices(false);
@@ -423,6 +420,15 @@ export function useEditCanvas(options?: UseEditCanvasOptions) {
     // Dependency array intentionally empty — we only initialize once on mount
     [],
   );
+
+  // Re-apply the theme when its values change. Compared by value, so an
+  // inline object literal does not restyle on every render.
+  const themeKey = JSON.stringify(options?.theme ?? {});
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    setCanvasTheme(canvas, optionsRef.current?.theme);
+  }, [themeKey]);
 
   // React to enableAlignment changes — tear down or set up object alignment,
   // and update the canvas-level alignment state for interaction modes.

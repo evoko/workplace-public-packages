@@ -17,7 +17,11 @@ The five components compose together:
 An optional wrapper for `ObjectOverlay` elements that optimises panning performance. During pan, every overlay moves by the same pixel delta (the viewport translation changes, but object positions and zoom stay the same). `OverlayContainer` applies the viewport translation on a single wrapper element, so panning requires **one DOM write** instead of one per overlay.
 
 ```tsx
-import { OverlayContainer, ObjectOverlay, OverlayContent } from '@bwp-web/canvas';
+import {
+  OverlayContainer,
+  ObjectOverlay,
+  OverlayContent,
+} from '@bwp-web/canvas';
 
 <OverlayContainer canvasRef={canvasRef}>
   {objects.map((obj) => (
@@ -27,15 +31,17 @@ import { OverlayContainer, ObjectOverlay, OverlayContent } from '@bwp-web/canvas
       </OverlayContent>
     </ObjectOverlay>
   ))}
-</OverlayContainer>
+</OverlayContainer>;
 ```
 
 ### Props (`OverlayContainerProps`)
 
-| Prop | Type | Required | Description |
-|---|---|---|---|
-| `canvasRef` | `RefObject<FabricCanvas \| null>` | No | Ref to the Fabric canvas instance. Optional when used inside a provider — read from context automatically |
-| `children` | `ReactNode` | No | `ObjectOverlay` elements to wrap |
+| Prop        | Type                              | Required | Description                                                                                               |
+| ----------- | --------------------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `canvasRef` | `RefObject<FabricCanvas \| null>` | No       | Ref to the Fabric canvas instance. Optional when used inside a provider — read from context automatically |
+| `children`  | `ReactNode`                       | No       | `ObjectOverlay` elements to wrap                                                                          |
+
+Also accepts `HTMLAttributes<HTMLDivElement>` (`className`, `style`, …), merged over the defaults.
 
 ### How it works
 
@@ -47,7 +53,7 @@ Without `OverlayContainer`, `ObjectOverlay` works standalone — it includes the
 
 ## `ObjectOverlay`
 
-A MUI `Stack` positioned absolutely over a Fabric canvas object, sized to the object's screen-space dimensions.
+A `<div>` positioned absolutely over a Fabric canvas object, sized to the object's screen-space dimensions.
 
 ```tsx
 import { ObjectOverlay } from '@bwp-web/canvas';
@@ -71,17 +77,17 @@ Must be rendered inside a container that is `position: relative` and wraps the `
 
 ### Props (`ObjectOverlayProps`)
 
-Extends MUI `StackProps`.
+Extends `HTMLAttributes<HTMLDivElement>`: `className`, `style`, `data-*` and event handlers are passed to the element. `style` is merged over the defaults.
 
-| Prop | Type | Required | Description |
-|---|---|---|---|
-| `canvasRef` | `RefObject<FabricCanvas \| null>` | No | Ref to the Fabric canvas instance. Optional when used inside a `ViewCanvasProvider` or `EditCanvasProvider` — the ref is read from context automatically. If provided, takes precedence over context |
-| `object` | `FabricObject \| null \| undefined` | Yes | The Fabric object to overlay. Nothing renders when `null`/`undefined` |
-| `children` | `ReactNode` | No | Content to render inside the overlay |
+| Prop        | Type                                | Required | Description                                                                                                                                                                                          |
+| ----------- | ----------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `canvasRef` | `RefObject<FabricCanvas \| null>`   | No       | Ref to the Fabric canvas instance. Optional when used inside a `ViewCanvasProvider` or `EditCanvasProvider` — the ref is read from context automatically. If provided, takes precedence over context |
+| `object`    | `FabricObject \| null \| undefined` | Yes      | The Fabric object to overlay. Nothing renders when `null`/`undefined`                                                                                                                                |
+| `children`  | `ReactNode`                         | No       | Content to render inside the overlay                                                                                                                                                                 |
 
 ### Default styles
 
-`position: absolute`, `pointerEvents: none`, `alignItems: center`, `justifyContent: center`, `zIndex: 1`. All overridable via `sx`.
+Flex column, `position: absolute`, `pointerEvents: none`, `alignItems: center`, `justifyContent: center`, `zIndex: 1`. All overridable via `style`. Do not set `transform`, `width` or `height`: the overlay writes them every frame.
 
 ### How it works
 
@@ -102,18 +108,18 @@ import { OverlayContent } from '@bwp-web/canvas';
   <OverlayContent padding={6} maxScale={2}>
     <MyBadge>{label}</MyBadge>
   </OverlayContent>
-</ObjectOverlay>
+</ObjectOverlay>;
 ```
 
 ### Props (`OverlayContentProps`)
 
-Extends MUI `StackProps`.
+Extends `HTMLAttributes<HTMLDivElement>`: `className`, `style`, `data-*` and event handlers are passed to the element. `style` is merged over the defaults.
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `children` | `ReactNode` | — | Content to render |
-| `padding` | `number` | `6` | Padding in pixels between the content and the parent bounds |
-| `maxScale` | `number` | `2` | Maximum scale factor applied to the content |
+| Prop       | Type        | Default | Description                                                 |
+| ---------- | ----------- | ------- | ----------------------------------------------------------- |
+| `children` | `ReactNode` | —       | Content to render                                           |
+| `padding`  | `number`    | `6`     | Padding in pixels between the content and the parent bounds |
+| `maxScale` | `number`    | `2`     | Maximum scale factor applied to the content                 |
 
 ### CSS custom property: `--overlay-scale`
 
@@ -137,34 +143,40 @@ The observer watches the inner wrapper too, so it recalculates when children tog
 Keeps children at their natural CSS pixel size inside an `OverlayContent`, counter-scaling against `OverlayContent`'s fit-to-container transform. Icons and other siblings still scale to fill the object bounds as usual, while content wrapped in `FixedSizeContent` stays at a constant screen size.
 
 ```tsx
-import { ObjectOverlay, OverlayContent, FixedSizeContent } from '@bwp-web/canvas';
+import {
+  ObjectOverlay,
+  OverlayContent,
+  FixedSizeContent,
+} from '@bwp-web/canvas';
 
 <ObjectOverlay object={obj}>
   <OverlayContent>
-    <Stack sx={{ alignItems: 'center' }}>
-      <MyIcon />                      {/* scales to fit */}
+    <div
+      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+    >
+      <MyIcon /> {/* scales to fit */}
       <FixedSizeContent>
         <Typography noWrap>Always 14px, truncates</Typography>
       </FixedSizeContent>
-    </Stack>
+    </div>
   </OverlayContent>
-</ObjectOverlay>
+</ObjectOverlay>;
 ```
 
 ### Props (`FixedSizeContentProps`)
 
-Extends MUI `StackProps`.
+Extends `HTMLAttributes<HTMLDivElement>`: `className`, `style`, `data-*` and event handlers are passed to the element. `style` is merged over the defaults.
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `children` | `ReactNode` | — | Content to render at fixed size |
-| `hideOnOverflow` | `boolean` | `true` | Collapse element (`display: none`) when showing it would cause `OverlayContent` to shrink below its natural size vertically |
-| `truncationPadding` | `number` | `4` | Horizontal padding in pixels subtracted from the available width when calculating the truncation `maxWidth` |
+| Prop                | Type        | Default | Description                                                                                                                 |
+| ------------------- | ----------- | ------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `children`          | `ReactNode` | —       | Content to render at fixed size                                                                                             |
+| `hideOnOverflow`    | `boolean`   | `true`  | Collapse element (`display: none`) when showing it would cause `OverlayContent` to shrink below its natural size vertically |
+| `truncationPadding` | `number`    | `4`     | Horizontal padding in pixels subtracted from the available width when calculating the truncation `maxWidth`                 |
 
 ### Behavior
 
 - **Counter-scaling**: Uses `transform: scale(calc(1 / var(--overlay-scale, 1)))` to cancel out `OverlayContent`'s scaling, so children render at their native CSS size regardless of zoom.
-- **Horizontal truncation**: Text that overflows horizontally is truncated with an ellipsis. The available width is the overlay container width minus `truncationPadding * 2`.
+- **Horizontal truncation**: Text that overflows horizontally is truncated with an ellipsis. The available width is the overlay container width minus `truncationPadding * 2`. Each child element gets `max-width: 100%; overflow: hidden; text-overflow: ellipsis`, merged under its own `style`; it also needs `white-space: nowrap` (for example `<Typography noWrap>`) to show the "…". A child component must pass `style` through to its DOM element.
 - **Vertical overflow hiding**: When `hideOnOverflow` is `true` (default), the element is collapsed (`display: none`) as soon as the overlay container is too short to fit both the fixed-size content and its siblings at their natural size. Once there is enough room again (e.g. zooming in), the element reappears. This frees layout space for siblings so `OverlayContent` recalculates its scale using only the remaining content.
 - **Fallback**: When used outside `OverlayContent` (e.g. directly inside `ObjectOverlay`), the `--overlay-scale` fallback of `1` means no counter-scaling is applied and children render at their natural size.
 
@@ -198,23 +210,23 @@ import { ObjectOverlay, OverlayContent, OverlayBadge } from '@bwp-web/canvas';
   <OverlayBadge top={-5} right={-5}>
     <StatusDot />
   </OverlayBadge>
-</ObjectOverlay>
+</ObjectOverlay>;
 ```
 
 ### Props (`OverlayBadgeProps`)
 
-Extends MUI `StackProps`.
+Extends `HTMLAttributes<HTMLDivElement>`: `className`, `style`, `data-*` and event handlers are passed to the element. `style` is merged over the defaults.
 
-| Prop | Type | Default | Description |
-|---|---|---|---|
-| `children` | `ReactNode` | — | Content to render |
-| `maxScale` | `number` | `1.5` | Maximum scale factor |
-| `minScale` | `number` | `0.5` | Minimum scale factor |
-| `top` | `number \| string` | — | Top offset (number → px, string → CSS value) |
-| `right` | `number \| string` | — | Right offset |
-| `bottom` | `number \| string` | — | Bottom offset |
-| `left` | `number \| string` | — | Left offset |
-| `circular` | `boolean` | `false` | Position on the inscribed ellipse instead of the rectangle edge |
+| Prop       | Type               | Default | Description                                                     |
+| ---------- | ------------------ | ------- | --------------------------------------------------------------- |
+| `children` | `ReactNode`        | —       | Content to render                                               |
+| `maxScale` | `number`           | `1.5`   | Maximum scale factor                                            |
+| `minScale` | `number`           | `0.5`   | Minimum scale factor                                            |
+| `top`      | `number \| string` | —       | Top offset (number → px, string → CSS value)                    |
+| `right`    | `number \| string` | —       | Right offset                                                    |
+| `bottom`   | `number \| string` | —       | Bottom offset                                                   |
+| `left`     | `number \| string` | —       | Left offset                                                     |
+| `circular` | `boolean`          | `false` | Position on the inscribed ellipse instead of the rectangle edge |
 
 ### Behavior
 
@@ -222,12 +234,12 @@ Extends MUI `StackProps`.
 - **Center-origin scaling**: The badge always scales from its center, so it stays visually centered at its anchor point regardless of scale.
 - **Circular positioning**: When `circular` is `true`, the badge is placed on the inscribed ellipse of the overlay bounds rather than at the rectangle edge. The angle is derived from which anchor props are specified (`top` + `right` → 45°, `top` alone → 90°, etc.) and the anchor values are applied as pixel offsets from the ellipse point. This is useful for circular or elliptical canvas objects where the rectangle corner would be far from the visible shape edge.
 - **Counter-scaling inside `OverlayContent`**: When placed inside `OverlayContent`, the badge automatically reads `--overlay-scale` and counter-scales to maintain its own independent size.
-- **Pointer events**: Defaults to `pointerEvents: 'auto'`, re-enabling interaction since `ObjectOverlay` sets `pointerEvents: 'none'`. Override via `sx` if needed.
+- **Pointer events**: Defaults to `pointerEvents: 'auto'`, re-enabling interaction since `ObjectOverlay` sets `pointerEvents: 'none'`. Override via `style` if needed.
 - **Overflow**: The badge can visually overflow outside the `ObjectOverlay` bounds (e.g. negative offsets for corner badges). `ObjectOverlay` does not clip its children.
 
 ### How it works
 
-1. A `ResizeObserver` watches the parent element (typically `ObjectOverlay`'s Stack)
+1. A `ResizeObserver` watches the parent element (typically `ObjectOverlay`'s element)
 2. On each resize, the `--overlay-zoom` CSS variable (set by `ObjectOverlay`) is read via inline style walk (no `getComputedStyle`)
 3. The scale is computed as `clamp(zoom, minScale, maxScale)` and applied via `transform: scale(...)`
 4. If `--overlay-scale` is present (inside `OverlayContent`), the badge divides by it to counter-scale
@@ -254,7 +266,9 @@ A typical setup wraps all overlays in an `OverlayContainer` for pan performance,
         </FixedSizeContent>
       </OverlayContent>
       <OverlayBadge top={-5} right={-5}>
-        <Box sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'green' }} />
+        <Box
+          sx={{ width: 10, height: 10, borderRadius: '50%', bgcolor: 'green' }}
+        />
       </OverlayBadge>
     </ObjectOverlay>
   ))}
@@ -262,6 +276,7 @@ A typical setup wraps all overlays in an `OverlayContainer` for pan performance,
 ```
 
 In this pattern:
+
 - `OverlayContainer` handles viewport translation during pan — one DOM write instead of one per overlay
 - `StatusIcon` scales up/down with the object size
 - The `Typography` labels stay at constant font sizes (12px / 10px), truncate with ellipsis when too wide, and hide entirely when the object is too small to fit them vertically

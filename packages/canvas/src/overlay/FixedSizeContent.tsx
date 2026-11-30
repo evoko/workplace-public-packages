@@ -1,7 +1,16 @@
-import { Stack, StackProps } from '@mui/material';
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  Children,
+  cloneElement,
+  Fragment,
+  isValidElement,
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 
-export interface FixedSizeContentProps extends StackProps {
+export interface FixedSizeContentProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /**
    * When `true` (default), content is collapsed (`display: none`) if showing
@@ -17,14 +26,57 @@ export interface FixedSizeContentProps extends StackProps {
   truncationPadding?: number;
 }
 
+/** Defaults; `style` is merged on top. */
+const baseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  transform: 'scale(calc(1 / var(--overlay-scale, 1)))',
+  transformOrigin: 'center center',
+  flexShrink: 0,
+  width: 'max-content',
+  overflow: 'hidden',
+  alignItems: 'center',
+};
+
+/**
+ * Applied to every child element so wide text truncates with an ellipsis.
+ * Merged under the child's own `style`, so the child wins.
+ */
+const childTruncationStyle: CSSProperties = {
+  maxWidth: '100%',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+};
+
+/**
+ * Give each child element the truncation styles. Text nodes and fragments
+ * are left alone (a CSS `> *` rule never matched them either). Components
+ * must pass `style` through to their DOM element to be truncated.
+ */
+function withTruncation(children: ReactNode): ReactNode {
+  return Children.map(children, (child) => {
+    if (
+      !isValidElement<{ style?: CSSProperties }>(child) ||
+      child.type === Fragment
+    ) {
+      return child;
+    }
+    return cloneElement(child, {
+      style: { ...childTruncationStyle, ...child.props.style },
+    });
+  });
+}
+
 /**
  * Keeps children at their natural CSS pixel size inside an `OverlayContent`,
  * counter-scaling against `OverlayContent`'s fit-to-container transform.
  * Icons and other siblings still scale to fill the object bounds as usual,
  * while text wrapped in `FixedSizeContent` stays at a constant screen size.
  *
- * Text that overflows horizontally is truncated with an ellipsis. When
- * `hideOnOverflow` is `true` (default), the element is fully collapsed
+ * Text that overflows horizontally is truncated with an ellipsis: each child
+ * element gets `max-width: 100%; overflow: hidden; text-overflow: ellipsis`
+ * (its own `style` wins), and needs `white-space: nowrap` to show the "…".
+ * When `hideOnOverflow` is `true` (default), the element is fully collapsed
  * (`display: none`) as soon as the overlay container is too short to fit
  * both the fixed-size content and its siblings at natural size, so
  * `OverlayContent` recalculates its scale using only the remaining siblings.
@@ -39,12 +91,10 @@ export interface FixedSizeContentProps extends StackProps {
  * ```tsx
  * <ObjectOverlay object={obj}>
  *   <OverlayContent>
- *     <Stack sx={{ alignItems: 'center' }}>
- *       <MyIcon />                      {// scales to fit}
- *       <FixedSizeContent>
- *         <Typography noWrap>Always 14px, truncates</Typography>
- *       </FixedSizeContent>
- *     </Stack>
+ *     <MyIcon />                      {// scales to fit}
+ *     <FixedSizeContent>
+ *       <span style={{ whiteSpace: 'nowrap' }}>Always 14px, truncates</span>
+ *     </FixedSizeContent>
  *   </OverlayContent>
  * </ObjectOverlay>
  * ```
@@ -53,7 +103,7 @@ export function FixedSizeContent({
   children,
   hideOnOverflow = true,
   truncationPadding = 4,
-  sx,
+  style,
   ...rest
 }: FixedSizeContentProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -68,7 +118,7 @@ export function FixedSizeContent({
     if (!el) return;
 
     // Find the nearest ancestor with overflow:hidden (OverlayContent outer
-    // Stack) to use as the clipping boundary.  Its size is set via
+    // element) to use as the clipping boundary.  Its size is set via
     // ObjectOverlay based on zoom and object dimensions, independent of
     // content, so there is no feedback loop.
     let clipAncestor: HTMLElement | null = el.parentElement;
@@ -106,8 +156,9 @@ export function FixedSizeContent({
       const fits = containerH >= totalContentHeightRef.current;
 
       if (fits && el.style.display === 'none') {
-        // Show, then re-measure in case content changed while hidden.
-        el.style.display = '';
+        // Show (restoring the default flex layout), then re-measure in case
+        // content changed while hidden.
+        el.style.display = 'flex';
         totalContentHeightRef.current = el.parentElement?.scrollHeight ?? 0;
         // Re-check with the updated measurement to prevent showing
         // when the content barely doesn't fit.
@@ -147,27 +198,8 @@ export function FixedSizeContent({
   }, [hideOnOverflow, truncationPadding]);
 
   return (
-    <Stack
-      ref={ref}
-      sx={[
-        {
-          transform: 'scale(calc(1 / var(--overlay-scale, 1)))',
-          transformOrigin: 'center center',
-          flexShrink: 0,
-          width: 'max-content',
-          overflow: 'hidden',
-          alignItems: 'center',
-          '& > *': {
-            maxWidth: '100%',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-          },
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
-      {...rest}
-    >
-      {children}
-    </Stack>
+    <div {...rest} ref={ref} style={{ ...baseStyle, ...style }}>
+      {withTruncation(children)}
+    </div>
   );
 }

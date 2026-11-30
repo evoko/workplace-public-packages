@@ -15,9 +15,9 @@ localStorage.setItem('canvas', JSON.stringify(json));
 
 ### Options (`SerializeOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `properties` | `string[]` | — | Additional custom properties to include in the JSON |
+| Option       | Type       | Default | Description                                         |
+| ------------ | ---------- | ------- | --------------------------------------------------- |
+| `properties` | `string[]` | —       | Additional custom properties to include in the JSON |
 
 ---
 
@@ -46,10 +46,10 @@ await loadCanvas(canvas, json, {
 
 ### Options (`LoadCanvasOptions`)
 
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `filter` | `(obj: FabricObject) => boolean` | — | If provided, objects for which this returns `false` are removed after loading |
-| `borderRadius` | `number \| false` | `4` | Visual border radius for loaded Rects. Pass `false` to skip |
+| Option         | Type                             | Default | Description                                                                                               |
+| -------------- | -------------------------------- | ------- | --------------------------------------------------------------------------------------------------------- |
+| `filter`       | `(obj: FabricObject) => boolean` | —       | If provided, objects for which this returns `false` are removed after loading                             |
+| `borderRadius` | `boolean`                        | `true`  | Apply the theme's visual border radius (`theme.shape.borderRadius`) to loaded Rects. Pass `false` to skip |
 
 ---
 
@@ -69,7 +69,7 @@ Internally, this stores the original ("base") stroke width in a WeakMap and adju
 
 ---
 
-## `enableScaledBorderRadius(canvas, options?): () => void`
+## `enableScaledBorderRadius(canvas): () => void`
 
 Keeps border radii (`rx`/`ry`) visually uniform on Rects loaded via `loadCanvas`, even when objects are non-uniformly scaled. Without this, corners would appear stretched when a rectangle is wider than it is tall (or vice versa).
 
@@ -77,18 +77,11 @@ Keeps border radii (`rx`/`ry`) visually uniform on Rects loaded via `loadCanvas`
 import { enableScaledBorderRadius } from '@bwp-web/canvas';
 
 const cleanup = enableScaledBorderRadius(canvas);
-const cleanup = enableScaledBorderRadius(canvas, { radius: 8 });
 ```
-
-### Options
-
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `radius` | `number` | `4` | Visual border radius in pixels |
 
 > Enabled by default in both `useEditCanvas` and `useViewCanvas`.
 
-On each render, tracked Rects have their `rx`/`ry` recalculated as `VIEW_BORDER_RADIUS / scaleX` and `VIEW_BORDER_RADIUS / scaleY`. The original values are stored in a WeakMap and automatically restored before serialization so the saved data is unaffected.
+On each render, tracked Rects have their `rx`/`ry` recalculated as `theme.shape.borderRadius / scaleX` and `/ scaleY`, reading the canvas theme each time. The original values are stored in a WeakMap and automatically restored before serialization so the saved data is unaffected.
 
 Only Rects loaded via `loadCanvas` are tracked (excluding circles and DEVICE objects). Newly created shapes are not affected.
 
@@ -112,7 +105,7 @@ const baseWidth = getBaseStrokeWidth(myRect); // e.g. 2
 - **Background images**: Background images are serialized as part of the canvas JSON and restored on load.
 - **Background color**: `serializeCanvas` strips `backgroundColor` from the output — it's a runtime/theme concern, not user data. `loadCanvas` also clears any `backgroundColor` restored from old data for symmetry.
 - **Circle constraints**: Circles (Rects with `shapeType: 'circle'`) have their `rx`/`ry` constraints restored after loading.
-- **Control styles**: Selection handle styles are restored to match the package's theme after loading.
+- **Control styles**: Selection handle styles are restored from the canvas theme (`theme.selection`) after loading.
 - **Border radius**: `loadCanvas` applies a visual border radius to loaded Rects (excluding circles and DEVICE objects) and registers them with `enableScaledBorderRadius`. The original `rx`/`ry` values are restored before serialization.
 - **Origin normalization**: `loadCanvas` migrates legacy objects from `originX: 'left'` / `originY: 'top'` to `'center'` / `'center'`. Coordinates are adjusted so objects remain in the same visual position.
 

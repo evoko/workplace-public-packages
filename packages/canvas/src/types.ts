@@ -1,6 +1,5 @@
 import type { Canvas as FabricCanvas, FabricObject } from 'fabric';
 import type { ViewportController } from './viewport';
-import type { GuidelineStyle } from './alignment/cursorSnapping';
 import type { ObjectDataType } from './fabricAugmentation';
 
 /** A simple 2D point. */
@@ -22,14 +21,15 @@ export interface CanvasJSON {
   [key: string]: unknown;
 }
 
-/** Snapping configuration used by interaction modes (dragToCreate, drawToCreate). */
+/**
+ * Snapping configuration used by interaction modes (dragToCreate,
+ * drawToCreate). Guide appearance comes from the canvas theme's `guides`.
+ */
 export type SnappingOptions =
   | boolean
   | {
       /** Snap margin in screen pixels. Default: 6. */
       margin?: number;
-      /** Custom guideline style. */
-      guidelineStyle?: GuidelineStyle;
     };
 
 /** Options shared by all interaction modes that create objects. */

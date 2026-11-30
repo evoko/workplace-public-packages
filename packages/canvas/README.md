@@ -15,15 +15,12 @@ npm install @bwp-web/canvas
 
 ### Peer Dependencies
 
-- `@bwp-web/styles` ^2.0.0-alpha.0
-- `@emotion/react` ^11.14.0
-- `@emotion/styled` ^11.14.0
-- `@mui/material` ^9.5.0
 - `fabric` ^7.2.0
 - `react` ^18.0.0 || ^19.0.0
 - `react-dom` ^18.0.0 || ^19.0.0
 
-`@bwp-web/styles` also brings in its own peers (`@mui/x-date-pickers` ^9.15.0).
+Canvas does not depend on MUI or any styling library. To change how it looks, see
+[Theming](#theming).
 
 ## Quick Start
 
@@ -200,6 +197,29 @@ function ZoomDisplay() {
 
 `ViewCanvasProvider` / `useViewCanvasContext` follow the same pattern for view-mode canvases.
 
+## Theming
+
+Pass `theme` to change the colours and sizes of everything the canvas draws. Set only what you
+need; everything else keeps its default.
+
+```tsx
+// One colour recolours shapes, previews, selection and vertex handles.
+const canvas = useEditCanvas({ theme: { accent: '#E0002D' } });
+
+// Or adjust individual parts.
+const canvas = useEditCanvas({
+  theme: {
+    guides: { color: 'magenta', dashArray: [4, 4] },
+    vertexHandle: { radius: 8 },
+  },
+});
+```
+
+Changes apply without remounting. Shapes already in saved data keep their saved colours. Full
+reference: [theming.md](../../docs/canvas/theming.md).
+
+Overlay components are plain `<div>`s: style them with `style` and `className`.
+
 ## `<Canvas>` Component
 
 A thin React wrapper around a Fabric.js canvas. By default it fills its parent container and resizes automatically.
@@ -297,6 +317,7 @@ When used inside a provider, all utility hooks read `canvasRef` from context aut
 | Background    | `setBackgroundImage`, `fitViewportToBackground`, `getBackgroundSrc`, `setBackgroundContrast`, `setBackgroundInverted`, `resizeImageUrl` |
 | Keyboard      | `enableKeyboardShortcuts`, `deleteObjects`                                                                                              |
 | Overlay       | `OverlayContainer`, `ObjectOverlay`, `OverlayContent`, `FixedSizeContent`, `OverlayBadge`                                               |
+| Theme         | `defaultCanvasTheme`, `createCanvasTheme`, `setCanvasTheme`, `getCanvasTheme`, `CanvasTheme`, `CanvasThemeInput`                        |
 
 ## Full Documentation
 
@@ -314,3 +335,4 @@ Detailed reference docs are available in the repository's [`/docs/canvas`](../..
 | [keyboard.md](../../docs/canvas/keyboard.md)           | `enableKeyboardShortcuts`, `deleteObjects`                                                                |
 | [styles.md](../../docs/canvas/styles.md)               | Default style objects, configuration constants, Fabric type augmentation                                  |
 | [overlay.md](../../docs/canvas/overlay.md)             | `OverlayContainer`, `ObjectOverlay`, `OverlayContent`, `FixedSizeContent`, `OverlayBadge` — full API      |
+| [theming.md](../../docs/canvas/theming.md)             | The `theme` option: every colour and size, defaults, runtime changes                                      |

@@ -1,7 +1,12 @@
-import { Stack, StackProps } from '@mui/material';
-import { useEffect, useRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 
-export interface OverlayBadgeProps extends StackProps {
+export interface OverlayBadgeProps extends HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
   /**
    * Maximum scale factor applied to the badge. Default: 1.5
@@ -28,6 +33,18 @@ export interface OverlayBadgeProps extends StackProps {
    */
   circular?: boolean;
 }
+
+/** Defaults; position props and `style` are merged on top. */
+const baseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  position: 'absolute',
+  transformOrigin: 'center center',
+  pointerEvents: 'auto',
+  width: 'max-content',
+  height: 'max-content',
+  flexShrink: 0,
+};
 
 /** Convert a number to a px string; pass strings through unchanged. */
 function toPx(v: number | string | undefined): string | undefined {
@@ -96,7 +113,8 @@ function readInlineProperty(el: HTMLElement, prop: string): number {
  *
  * Position the badge using the `top`, `right`, `bottom`, and `left` props.
  * Scaling always happens from the center so the badge stays visually
- * centered at its anchor point.
+ * centered at its anchor point. `transform` is written by the badge, so do
+ * not set it in `style`.
  *
  * When placed inside `OverlayContent`, the badge automatically
  * counter-scales against the parent's `--overlay-scale` transform so it
@@ -107,7 +125,7 @@ function readInlineProperty(el: HTMLElement, prop: string): number {
  * <ObjectOverlay object={obj}>
  *   <OverlayContent>
  *     <MyIcon />
- *     <FixedSizeContent><Typography>Label</Typography></FixedSizeContent>
+ *     <FixedSizeContent><span>Label</span></FixedSizeContent>
  *   </OverlayContent>
  *   <OverlayBadge top={2} right={2}>
  *     <StatusDot />
@@ -124,7 +142,7 @@ export function OverlayBadge({
   bottom,
   left,
   circular = false,
-  sx,
+  style,
   ...rest
 }: OverlayBadgeProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -133,7 +151,7 @@ export function OverlayBadge({
     const el = ref.current;
     if (!el) return;
 
-    // Use the parent element (typically ObjectOverlay's Stack) as the
+    // Use the parent element (typically ObjectOverlay's element) as the
     // sizing boundary.  Its dimensions are set by ObjectOverlay's effect
     // and reflect the canvas object's screen-space size.
     const ancestor = el.parentElement;
@@ -183,7 +201,7 @@ export function OverlayBadge({
   }, [maxScale, minScale, circular]);
 
   // For circular mode, compute position on the inscribed ellipse.
-  const positionSx = circular
+  const positionStyle: CSSProperties = circular
     ? (() => {
         const angle = deriveAngle(top, right, bottom, left);
         const { pctX, pctY } = ellipsePosition(angle);
@@ -202,23 +220,12 @@ export function OverlayBadge({
       };
 
   return (
-    <Stack
-      ref={ref}
-      sx={[
-        {
-          position: 'absolute',
-          ...positionSx,
-          transformOrigin: 'center center',
-          pointerEvents: 'auto',
-          width: 'max-content',
-          height: 'max-content',
-          flexShrink: 0,
-        },
-        ...(Array.isArray(sx) ? sx : [sx]),
-      ]}
+    <div
       {...rest}
+      ref={ref}
+      style={{ ...baseStyle, ...positionStyle, ...style }}
     >
       {children}
-    </Stack>
+    </div>
   );
 }

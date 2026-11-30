@@ -1,6 +1,7 @@
 import { Canvas as FabricCanvas, Rect } from 'fabric';
 import type { Point2D, ShapeStyleOptions } from '../types';
-import { DEFAULT_CIRCLE_STYLE } from '../styles';
+import { getCircleStyle } from '../styles';
+import { getCanvasTheme } from '../theme';
 
 export interface CircleOptions extends ShapeStyleOptions {
   left: number;
@@ -57,7 +58,7 @@ export function createCircle(
 ): Rect {
   const { size, ...rest } = options;
   const rect = new Rect({
-    ...DEFAULT_CIRCLE_STYLE,
+    ...getCircleStyle(getCanvasTheme(canvas)),
     ...CIRCLE_CONSTRAINTS,
     width: size,
     height: size,
@@ -82,7 +83,7 @@ export function createCircleAtPoint(
 ): Rect {
   const { size, ...style } = options;
   const rect = new Rect({
-    ...DEFAULT_CIRCLE_STYLE,
+    ...getCircleStyle(getCanvasTheme(canvas)),
     ...CIRCLE_CONSTRAINTS,
     left: point.x,
     top: point.y,

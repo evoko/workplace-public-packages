@@ -6,11 +6,11 @@ Keyboard shortcut utilities for the canvas.
 
 Enables default keyboard shortcuts. Currently supports:
 
-| Key | Action |
-|---|---|
-| **Delete** | Delete selected objects |
+| Key           | Action                  |
+| ------------- | ----------------------- |
+| **Delete**    | Delete selected objects |
 | **Backspace** | Delete selected objects |
-| **Escape** | Deselect all objects |
+| **Escape**    | Deselect all objects    |
 
 ```typescript
 import { enableKeyboardShortcuts } from '@bwp-web/canvas';

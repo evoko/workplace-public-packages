@@ -8,11 +8,11 @@ changes listed below.
 
 ## 1. Dependencies
 
-| Package | 1.x | 2.x |
-|---|---|---|
-| `@mui/material` | ^7.0.0 | ^9.5.0 |
-| `@mui/x-date-pickers` | ^8.6.0 | ^9.15.0 |
-| `@bwp-web/*` (internal peers) | ^1.x | ^2.0.0-alpha.0 |
+| Package                       | 1.x    | 2.x            |
+| ----------------------------- | ------ | -------------- |
+| `@mui/material`               | ^7.0.0 | ^9.5.0         |
+| `@mui/x-date-pickers`         | ^8.6.0 | ^9.15.0        |
+| `@bwp-web/*` (internal peers) | ^1.x   | ^2.0.0-alpha.0 |
 
 Unchanged: React `^18 || ^19`, TanStack Table (`@tanstack/react-table`) `^8.0.0`, Emotion `^11.14.0`, fabric `^7.2.0`, Node `>=24.20.0`, npm `>=11.19.0`.
 
@@ -38,8 +38,8 @@ npx @mui/x-codemod@latest v9.0.0/pickers/preset-safe src
 What this means for `@bwp-web` components:
 
 - **System props are gone.** Components whose props extend `BoxProps`, `StackProps` or
-  `TypographyProps` (for example `BiampLayout`, `BiampTable`, `BiampHeader*`, `LandingFormPanel`
-  and the canvas overlays) no longer accept `mt=`, `gap=`, `display=` and so on. Use `sx`.
+  `TypographyProps` (for example `BiampLayout`, `BiampTable`, `BiampHeader*` and
+  `LandingFormPanel`) no longer accept `mt=`, `gap=`, `display=` and so on. Use `sx`.
 - **DatePicker** always uses MUI X's section-based field, because MUI X 9 removed the old
   text-input field. Typing is digit by digit, the arrow keys step between sections and
   Backspace clears a section. Our theme restores the previous look. Either
@@ -52,7 +52,7 @@ What this means for `@bwp-web` components:
   `labelDisplayedRows` to change it.
 - **`sx` composition follows MUI 9.** A component's defaults and your `sx` are composed as an
   sx array (`[defaults, ...yourSx]`), so array and theme-function `sx` now work everywhere.
-  A plain value does not override a *responsive* default at every breakpoint. For example,
+  A plain value does not override a _responsive_ default at every breakpoint. For example,
   `BiampHeader`'s default is `gap: { xs: 0.5, md: 3 }`; `<BiampHeader sx={{ gap: 2 }}>` keeps
   the `md` value of 3. Pass a responsive value (`gap: { xs: 2, md: 2 }`) to override it. This is how MUI's own
   components behave.
@@ -73,3 +73,31 @@ What this means for `@bwp-web` components:
 > imports them, the visually identical replacements are `HelpOutlineOutlined` and
 > `ErrorOutlineOutlined`. Do not use `HelpOutlined` / `ErrorOutlined`: those are the filled
 > variants.
+
+## 3. Canvas (`@bwp-web/canvas`)
+
+Canvas no longer depends on MUI, Emotion or `@bwp-web/styles`. Its only peer dependencies are
+`fabric`, `react` and `react-dom`, so it works in apps that don't use MUI. It looks the same as
+in 1.x, except that vertex-edit handles now use the accent colour for their outline (`#1863D3`
+instead of `#2196f3`).
+
+- **New `theme` option.** `useEditCanvas`, `useViewCanvas` and the providers take `theme`: one
+  object for every colour and size the canvas draws. See
+  [canvas/theming.md](./canvas/theming.md).
+- **Overlays take `style` and `className` instead of `sx`.** `ObjectOverlay`,
+  `OverlayContainer`, `OverlayContent`, `FixedSizeContent` and `OverlayBadge` render plain
+  `<div>`s. Move `sx` values to `style` as plain CSS (no theme shorthands such as `p: 2` or
+  `'text.secondary'`).
+- **Removed options.** Use the theme instead:
+
+  | Removed                                                                                           | Use instead                                                                                |
+  | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+  | `alignment: { color, width, xSize, lineDash }`                                                    | `theme.guides.color / width / markerSize / dashArray` (dash lengths are now screen pixels) |
+  | `snapping: { guidelineStyle }`, `GuidelineStyle` type                                             | `theme.guides`                                                                             |
+  | `vertexEdit: { handleRadius, handleFill, handleStroke, handleStrokeWidth }` on `enableVertexEdit` | `theme.vertexHandle`                                                                       |
+  | `vertexEdit` object form on `useEditCanvas`                                                       | `vertexEdit: true \| false`; appearance from `theme.vertexHandle`                          |
+  | `borderRadius: <number>` on the hooks and `loadCanvas`                                            | `theme.shape.borderRadius` (`borderRadius: false` still turns it off)                      |
+  | `enableScaledBorderRadius(canvas, { radius })`, `ScaledBorderRadiusOptions`                       | `theme.shape.borderRadius`                                                                 |
+
+- **Deprecated:** the `DEFAULT_*_STYLE` constants keep their values but no longer affect
+  anything. Read `defaultCanvasTheme` instead.

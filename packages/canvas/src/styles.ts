@@ -1,55 +1,102 @@
-import { alpha } from '@mui/material/styles';
-import { biampTheme } from '@bwp-web/styles';
+import { defaultCanvasTheme, type CanvasTheme } from './theme/theme';
 
-const { palette } = biampTheme();
+/** Selection-handle props for one object. */
+export function getControlStyle(theme: CanvasTheme) {
+  const { selection } = theme;
+  return {
+    borderColor: selection.borderColor,
+    cornerColor: selection.cornerColor,
+    cornerStrokeColor: selection.cornerStrokeColor,
+    cornerSize: selection.cornerSize,
+    transparentCorners: selection.transparentCorners,
+  };
+}
 
-/** Selection handle appearance (border, corner color). Applied to all objects. */
+/** Fill, stroke and selection-handle props for a new rectangle or polygon. */
+export function getShapeStyle(theme: CanvasTheme) {
+  return {
+    fill: theme.shape.fill,
+    stroke: theme.shape.stroke,
+    strokeWidth: theme.shape.strokeWidth,
+    strokeUniform: true,
+    ...getControlStyle(theme),
+  };
+}
+
+/** Fill, stroke and selection-handle props for a new circle. */
+export function getCircleStyle(theme: CanvasTheme) {
+  return {
+    fill: theme.circle.fill,
+    stroke: theme.circle.stroke,
+    strokeWidth: theme.circle.strokeWidth,
+    strokeUniform: true,
+    ...getControlStyle(theme),
+  };
+}
+
+/** Props for the dashed, semi-transparent shapes shown while creating. */
+export function getPreviewStyle(theme: CanvasTheme) {
+  const { preview } = theme;
+  return {
+    fill: preview.fill,
+    stroke: preview.stroke,
+    strokeWidth: preview.strokeWidth,
+    strokeUniform: true,
+    strokeDashArray: [...preview.dashArray],
+  };
+}
+
+// --- Deprecated constants: values unchanged, built from the default theme ---
+
+const d = defaultCanvasTheme;
+
+/** @deprecated Use `defaultCanvasTheme.selection`, or a `theme` to change it. */
 export const DEFAULT_CONTROL_STYLE = {
-  borderColor: palette.info.main,
-  cornerColor: palette.info.main,
-  cornerStrokeColor: palette.info.main,
-  transparentCorners: true,
+  borderColor: d.selection.borderColor,
+  cornerColor: d.selection.cornerColor,
+  cornerStrokeColor: d.selection.cornerStrokeColor,
+  transparentCorners: d.selection.transparentCorners,
 };
 
-/** Default fill/stroke for rectangles and polygons. */
+/** @deprecated Use `defaultCanvasTheme.shape`, or a `theme` to change it. */
 export const DEFAULT_SHAPE_STYLE = {
-  fill: alpha(palette.info.main, 0.3),
-  stroke: palette.info.main,
-  strokeWidth: 2.5,
+  fill: d.shape.fill,
+  stroke: d.shape.stroke,
+  strokeWidth: d.shape.strokeWidth,
   strokeUniform: true,
   ...DEFAULT_CONTROL_STYLE,
 };
 
-/** Default fill for circles (Rects with full border-radius). */
+/** @deprecated Use `defaultCanvasTheme.circle`, or a `theme` to change it. */
 export const DEFAULT_CIRCLE_STYLE = {
-  fill: palette.info.main,
-  stroke: palette.info.main,
-  strokeWidth: 2.5,
+  fill: d.circle.fill,
+  stroke: d.circle.stroke,
+  strokeWidth: d.circle.strokeWidth,
   strokeUniform: true,
   ...DEFAULT_CONTROL_STYLE,
 };
 
-/** Preview rectangle shown during drag-to-create (dashed stroke). */
+/** @deprecated Use `defaultCanvasTheme.preview`, or a `theme` to change it. */
 export const DEFAULT_DRAG_SHAPE_STYLE = {
-  fill: alpha(palette.info.main, 0.1),
-  stroke: palette.info.main,
-  strokeWidth: 2.5,
+  fill: d.preview.fill,
+  stroke: d.preview.edgeStroke,
+  strokeWidth: d.preview.strokeWidth,
   strokeUniform: true,
-  strokeDashArray: [5, 5],
+  strokeDashArray: [...d.preview.dashArray],
 };
 
-/** Preview polygon shown during draw-to-create (semi-transparent dashed stroke). */
+/** @deprecated Use `defaultCanvasTheme.preview`, or a `theme` to change it. */
 export const DEFAULT_GUIDELINE_SHAPE_STYLE = {
-  fill: alpha(palette.info.main, 0.1),
-  stroke: alpha(palette.info.main, 0.5),
-  strokeWidth: 2.5,
+  fill: d.preview.fill,
+  stroke: d.preview.stroke,
+  strokeWidth: d.preview.strokeWidth,
   strokeUniform: true,
-  strokeDashArray: [5, 5],
+  strokeDashArray: [...d.preview.dashArray],
 };
 
-/** Alignment guideline appearance (color, width, x-marker size). */
+/** @deprecated Use `defaultCanvasTheme.guides`, or a `theme` to change it. */
 export const DEFAULT_ALIGNMENT_STYLE = {
-  color: 'rgba(255, 0, 0, 0.9)',
-  width: 1,
-  xSize: 2.4,
-} as const;
+  color: d.guides.color,
+  width: d.guides.width,
+  xSize: d.guides.markerSize,
+};

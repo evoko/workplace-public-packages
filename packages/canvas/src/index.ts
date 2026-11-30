@@ -109,11 +109,7 @@ export type { ObjectAlignmentOptions } from './alignment';
 export { enableRotationSnap } from './alignment';
 export type { RotationSnapOptions } from './alignment';
 export { snapCursorPoint } from './alignment';
-export type {
-  CursorSnapResult,
-  CursorSnapOptions,
-  GuidelineStyle,
-} from './alignment';
+export type { CursorSnapResult, CursorSnapOptions } from './alignment';
 
 // --- Keyboard ---
 export { deleteObjects, enableKeyboardShortcuts } from './keyboard';
@@ -130,11 +126,7 @@ export {
   loadCanvas,
   getBaseStrokeWidth,
 } from './serialization';
-export type {
-  SerializeOptions,
-  LoadCanvasOptions,
-  ScaledBorderRadiusOptions,
-} from './serialization';
+export type { SerializeOptions, LoadCanvasOptions } from './serialization';
 
 // --- Background ---
 export {
@@ -154,7 +146,16 @@ export type {
   SetBackgroundImageOptions,
 } from './background';
 
-// --- Styles ---
+// --- Theme ---
+export {
+  defaultCanvasTheme,
+  createCanvasTheme,
+  setCanvasTheme,
+  getCanvasTheme,
+} from './theme';
+export type { CanvasTheme, CanvasThemeInput } from './theme';
+
+// --- Styles (deprecated: use defaultCanvasTheme) ---
 export {
   DEFAULT_CONTROL_STYLE,
   DEFAULT_SHAPE_STYLE,
