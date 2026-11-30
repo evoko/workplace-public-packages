@@ -4,6 +4,7 @@ import {
   Fragment,
   isValidElement,
   useEffect,
+  useLayoutEffect,
   useRef,
   type CSSProperties,
   type HTMLAttributes,
@@ -24,6 +25,14 @@ export interface FixedSizeContentProps extends HTMLAttributes<HTMLDivElement> {
    * calculating the truncation `maxWidth`. Default: 4
    */
   truncationPadding?: number;
+  /**
+   * When `true` (default), each child element gets
+   * `max-width: 100%; overflow: hidden; text-overflow: ellipsis` as inline
+   * styles so wide text truncates. The child's own `style` still wins, but
+   * `sx` and `className` cannot override inline styles. Pass `false` to leave
+   * children untouched and style truncation yourself (e.g. with `sx`).
+   */
+  truncateChildren?: boolean;
 }
 
 /** Defaults; `style` is merged on top. */
@@ -76,6 +85,8 @@ function withTruncation(children: ReactNode): ReactNode {
  * Text that overflows horizontally is truncated with an ellipsis: each child
  * element gets `max-width: 100%; overflow: hidden; text-overflow: ellipsis`
  * (its own `style` wins), and needs `white-space: nowrap` to show the "…".
+ * Pass `truncateChildren={false}` to style children with `sx` / `className`
+ * instead.
  * When `hideOnOverflow` is `true` (default), the element is fully collapsed
  * (`display: none`) as soon as the overlay container is too short to fit
  * both the fixed-size content and its siblings at natural size, so
@@ -103,10 +114,17 @@ export function FixedSizeContent({
   children,
   hideOnOverflow = true,
   truncationPadding = 4,
+  truncateChildren = true,
   style,
   ...rest
 }: FixedSizeContentProps) {
   const ref = useRef<HTMLDivElement>(null);
+  // The display to restore when un-hiding: the consumer's `style.display`,
+  // or the default flex.
+  const visibleDisplayRef = useRef(style?.display ?? baseStyle.display);
+  useLayoutEffect(() => {
+    visibleDisplayRef.current = style?.display ?? baseStyle.display;
+  });
   // Total parent content height (siblings + this text) measured while visible.
   // Used to decide whether showing the text would cause OverlayContent to
   // shrink below scale 1.  Stable across show/hide cycles because it is only
@@ -156,9 +174,9 @@ export function FixedSizeContent({
       const fits = containerH >= totalContentHeightRef.current;
 
       if (fits && el.style.display === 'none') {
-        // Show (restoring the default flex layout), then re-measure in case
-        // content changed while hidden.
-        el.style.display = 'flex';
+        // Show (restoring the consumer's display, or the default flex), then
+        // re-measure in case content changed while hidden.
+        el.style.display = visibleDisplayRef.current ?? 'flex';
         totalContentHeightRef.current = el.parentElement?.scrollHeight ?? 0;
         // Re-check with the updated measurement to prevent showing
         // when the content barely doesn't fit.
@@ -199,7 +217,7 @@ export function FixedSizeContent({
 
   return (
     <div {...rest} ref={ref} style={{ ...baseStyle, ...style }}>
-      {withTruncation(children)}
+      {truncateChildren ? withTruncation(children) : children}
     </div>
   );
 }

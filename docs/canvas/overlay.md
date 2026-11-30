@@ -172,11 +172,13 @@ Extends `HTMLAttributes<HTMLDivElement>`: `className`, `style`, `data-*` and eve
 | `children`          | `ReactNode` | —       | Content to render at fixed size                                                                                             |
 | `hideOnOverflow`    | `boolean`   | `true`  | Collapse element (`display: none`) when showing it would cause `OverlayContent` to shrink below its natural size vertically |
 | `truncationPadding` | `number`    | `4`     | Horizontal padding in pixels subtracted from the available width when calculating the truncation `maxWidth`                 |
+| `truncateChildren`  | `boolean`   | `true`  | Give each child element inline truncation styles. Pass `false` to style children yourself with `sx` or `className`          |
 
 ### Behavior
 
 - **Counter-scaling**: Uses `transform: scale(calc(1 / var(--overlay-scale, 1)))` to cancel out `OverlayContent`'s scaling, so children render at their native CSS size regardless of zoom.
-- **Horizontal truncation**: Text that overflows horizontally is truncated with an ellipsis. The available width is the overlay container width minus `truncationPadding * 2`. Each child element gets `max-width: 100%; overflow: hidden; text-overflow: ellipsis`, merged under its own `style`; it also needs `white-space: nowrap` (for example `<Typography noWrap>`) to show the "…". A child component must pass `style` through to its DOM element.
+- **Horizontal truncation**: Text that overflows horizontally is truncated with an ellipsis. The available width is the overlay container width minus `truncationPadding * 2`. Each child element gets `max-width: 100%; overflow: hidden; text-overflow: ellipsis`, merged under its own `style`; it also needs `white-space: nowrap` (for example `<Typography noWrap>`) to show the "…". A child component must pass `style` through to its DOM element. These are inline styles, so a child's `sx` or `className` cannot override them; use the child's `style`, or pass `truncateChildren={false}` and handle truncation yourself.
+- **Display**: When the element is shown again after being hidden, it gets back your `style.display` if you set one (default `flex`).
 - **Vertical overflow hiding**: When `hideOnOverflow` is `true` (default), the element is collapsed (`display: none`) as soon as the overlay container is too short to fit both the fixed-size content and its siblings at their natural size. Once there is enough room again (e.g. zooming in), the element reappears. This frees layout space for siblings so `OverlayContent` recalculates its scale using only the remaining content.
 - **Fallback**: When used outside `OverlayContent` (e.g. directly inside `ObjectOverlay`), the `--overlay-scale` fallback of `1` means no counter-scaling is applied and children render at their natural size.
 

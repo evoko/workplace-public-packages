@@ -315,6 +315,7 @@ function OverlayStyleDemo() {
         {objects.map((obj) => (
           <ObjectOverlay
             key={obj.data?.id}
+            canvasRef={canvas.canvasRef}
             object={obj}
             className="custom-overlay"
             style={{ zIndex: 5 }}
@@ -327,6 +328,11 @@ function OverlayStyleDemo() {
                   style={{ whiteSpace: 'nowrap' }}
                 >
                   {obj.data?.id}
+                </span>
+              </FixedSizeContent>
+              <FixedSizeContent truncateChildren={false}>
+                <span data-testid={`untouched-${obj.data?.id}`}>
+                  {obj.data?.type}
                 </span>
               </FixedSizeContent>
             </OverlayContent>
@@ -353,5 +359,76 @@ export const OverlayStyle: Story = {
     await expect(label.style.textOverflow).toBe('ellipsis');
     await expect(label.style.maxWidth).toBe('100%');
     await expect(label.style.whiteSpace).toBe('nowrap');
+
+    // With truncateChildren={false} the child is left alone, so sx/className
+    // can style it.
+    const untouched = ui.getByTestId('untouched-created-rect');
+    await expect(untouched.style.textOverflow).toBe('');
+    await expect(untouched.style.maxWidth).toBe('');
+    await expect(untouched.style.overflow).toBe('');
+  },
+};
+
+// --- FixedSizeContentDisplay: un-hiding restores the consumer's display ---
+
+function FixedSizeContentDisplayDemo() {
+  const [objects, setObjects] = useState<FabricObject[]>([]);
+  const canvas = useEditCanvas({
+    onReady: (c) => {
+      // Too short at zoom 1 for the icon + label, so the label starts hidden.
+      createRectangle(c, {
+        left: 400,
+        top: 250,
+        width: 40,
+        height: 12,
+        data: { type: 'DESK', id: 'tiny' },
+      });
+      canvases.set('fixed-size-display', c);
+      setObjects([...c.getObjects()]);
+    },
+  });
+
+  return (
+    <div style={{ position: 'relative', width: 800, height: 500 }}>
+      <Canvas onReady={canvas.onReady} width={800} height={500} />
+      <OverlayContainer canvasRef={canvas.canvasRef}>
+        {objects.map((obj) => (
+          <ObjectOverlay
+            key={obj.data?.id}
+            canvasRef={canvas.canvasRef}
+            object={obj}
+          >
+            <OverlayContent>
+              <div style={{ width: 24, height: 24 }} />
+              <FixedSizeContent
+                data-testid="fixed-size"
+                style={{ display: 'grid' }}
+              >
+                <span style={{ whiteSpace: 'nowrap', fontSize: 12 }}>
+                  label
+                </span>
+              </FixedSizeContent>
+            </OverlayContent>
+          </ObjectOverlay>
+        ))}
+      </OverlayContainer>
+    </div>
+  );
+}
+
+export const FixedSizeContentDisplay: Story = {
+  render: () => <FixedSizeContentDisplayDemo />,
+  play: async ({ canvasElement }) => {
+    const ui = within(canvasElement);
+    const c = await readyCanvas('fixed-size-display');
+    const fixed = await ui.findByTestId('fixed-size');
+
+    // Hidden while the object is too small...
+    await waitFor(() => expect(fixed.style.display).toBe('none'));
+
+    // ...and shown again with the consumer's display, not the default flex.
+    c.setZoom(8);
+    c.renderAll();
+    await waitFor(() => expect(fixed.style.display).toBe('grid'));
   },
 };
